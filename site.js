@@ -17,6 +17,7 @@ function openTab(id) {
 function follow() {
   const target = document.getElementById(location.hash.slice(1)), panel = target?.closest('.panel');
   if (panel) openTab(panel.id);
+  if (target && ['sketch', 'describe'].includes(target.id)) way(target.id);
   if (target && target.id !== 'main') target.scrollIntoView({ block: 'start' });
 }
 openTab('apps');
@@ -76,6 +77,7 @@ $('shelf').innerHTML = APPS.map((a, n) => {
         <div class="ttl">${a.icon ? `<img src="${a.icon}" alt="" width="68" height="68">` : ''}<div><h3>${a.name}</h3><span>${a.tag}</span></div></div>
         <p>${a.about}</p>
         <ul>${a.has.map(h => `<li>${h}</li>`).join('')}</ul>
+        ${a.guide ? `<a class="more" href="${a.guide[1]}">${a.guide[0]}</a>` : ''}
         ${a.more ? `<a class="more" href="${a.more[1]}">${a.more[0]}</a>` : ''}
       </div>
       <div class="side">
@@ -107,16 +109,22 @@ APPS.forEach((a, n) => a.get.forEach(async (g, i) => {
 const WALL = [
   ['homes', 'Mtaa Wetu Homes', 'Property', 'One house stands alone in 1989. Drag the years and a whole estate grows around it, up to the empty plot that could be yours. Tap any house for its price, and the loan calculator tells you what it costs each month.', 'Estate agents, landlords, builders'],
   ['wedding', 'Nafula and Deng', 'Invitation', 'Break the wax seal and the card slides out. Below it are the letters two neighbours wrote to each other because of a post office mistake, a countdown to the day, and a reply form that asks which bread you want.', 'Weddings, launches, parties'],
-  ['safari', 'Kesho Camp', 'Travel', 'Slide the sun across the sky and the whole scene changes, from morning coffee to lions at night. You can even hear the camp. Then choose a tent, count your nights and see the price.', 'Camps, hotels, tour companies'],
-  ['beats', 'Kanga Radio', 'Music', 'A printed cloth that is also a drum machine. Tap the dots to make your own beat, play the band’s story on four cassettes, and save a place at the next show.', 'Artists, bands, DJs, events'],
+  ['keki', 'Keki Tatu Bakery', 'Bakery', 'Stack the tiers, pick the icing, put a sugar goat on top and write your message on the cake. The price follows you. The story is a recipe for three sisters who were not speaking.', 'Bakers, florists, gift shops'],
+  ['kanisa', 'Bottle Window Chapel', 'Church', 'A stained glass window you can play like an instrument. Every petal is a day of the week and shows what is on. The window was made from bar bottles after a storm, and that story is there too.', 'Churches, choirs, charities'],
   ['chama', 'Sita Sita', 'Phone app', 'A savings group app you can tap through. Put money in the pot, see whose turn it is, vote on a loan and argue about a button in the group chat.', 'Chamas, saccos, clubs'],
   ['grill', 'Moto Moto Grill', 'Restaurant', 'Tap a dish and it lands on the plate while the bill adds itself up. The history of the place is told as an old newspaper, and you can book a table at the bottom.', 'Hotels, cafes, caterers'],
-  ['kicks', 'Iten Standard', 'Online shop', 'Colour every part of a running shoe, pick your size and drop it in the bag. The story of the brand is told by the kilometre, all the way to forty-two.', 'Clothes, shoes, anything made to order'],
+  ['garage', 'Spana Kumi Garage', 'Garage', 'Point at the part of the car that is making noise and a job card fills in the work, the hours and the cost. Then roll the odometer and read the life of one very tired Probox.', 'Mechanics, electricians, repair shops'],
+  ['gym', 'Chuma Yard Gym', 'Gym', 'Load plates on the bar and find out what you are lifting: a bag of cement, a goat, a boda boda. Then press lift. The week’s classes are one tap away.', 'Gyms, trainers, sports clubs'],
+  ['shamba', 'Shamba Crate', 'Farm delivery', 'Slide through the year and watch twelve plots go from bare to ripe. Pick what is ready and fill your crate. The farm’s story is told by a goat with complaints.', 'Farmers, grocers, butcheries'],
+  ['safari', 'Kesho Camp', 'Travel', 'Slide the sun across the sky and the whole scene changes, from morning coffee to lions at night. You can even hear the camp. Then choose a tent, count your nights and see the price.', 'Camps, hotels, tour companies'],
   ['matatu', 'Last Matatu to Kitale', 'Game', 'Fourteen passengers, three tyres and rain coming over the hills. A proper little game that runs in the browser and remembers your best trip.', 'Brands that want people to stay and play'],
-  ['dashboard', 'Hesabu', 'Business tool', 'On one side a messy notebook, on the other the same day as clean numbers. Drag between them, then check sales, debts and what is running out.', 'Shops, wholesalers, small companies'],
-  ['barber', 'Fade Republic', 'Barber shop', 'Try the haircut, the colour and the beard on a face before you sit in the chair. A comic strip explains how the barber got started, and then you book.', 'Salons, barbers, spas']
+  ['kicks', 'Iten Standard', 'Online shop', 'Colour every part of a running shoe, pick your size and drop it in the bag. The story of the brand is told by the kilometre, all the way to forty-two.', 'Clothes, shoes, anything made to order'],
+  ['shule', 'Mwanzo Hill School', 'School', 'A chalkboard that takes parents through a whole school day, from the gate to home time. Three report cards tell the story of one very talkative pupil, and the fees add up with no surprises.', 'Schools, colleges, day cares'],
+  ['barber', 'Fade Republic', 'Barber shop', 'Try the haircut, the colour and the beard on a face before you sit in the chair. A comic strip explains how the barber got started, and then you book.', 'Salons, barbers, spas'],
+  ['beats', 'Kanga Radio', 'Music', 'A printed cloth that is also a drum machine. Tap the dots to make your own beat, play the band’s story on four cassettes, and save a place at the next show.', 'Artists, bands, DJs, events'],
+  ['dashboard', 'Hesabu', 'Business tool', 'On one side a messy notebook, on the other the same day as clean numbers. Drag between them, then check sales, debts and what is running out.', 'Shops, wholesalers, small companies']
 ];
-$('wall').innerHTML = WALL.map(([f, n, kind, d, who]) => `<a href="designs/${f}/index.html"><span class="im"><img src="img/designs/${f}.webp" width="1000" height="650" loading="lazy" alt="${n} website"></span><b>${n}</b><i>${kind}</i><span>${d}</span><span class="who"><strong>Good for</strong> ${who}</span></a>`).join('');
+$('wall').innerHTML = WALL.map(([f, n, kind, d, who]) => `<article><a class="see" href="designs/${f}/index.html"><span class="im"><img src="img/designs/${f}.webp" width="1000" height="650" loading="lazy" alt=""></span><b>${n}</b></a><i>${kind}</i><p>${d}</p><p class="who"><strong>Good for</strong> ${who}</p><div class="row"><a class="btn lem" href="#describe" data-pick="${f}" aria-label="Pick ${n}">Pick this one</a><a class="btn line" href="designs/${f}/index.html" aria-label="Open ${n}">Open it</a></div></article>`).join('');
 
 /* sketch tool. In the drawings F is the text colour and M the main colour */
 const KINDS = {
@@ -133,9 +141,10 @@ const CHOICES = {
   type: ['Website', 'Phone app', 'Computer program', 'All of them'],
   feel: ['Bold', 'Calm', 'Classy', 'Playful'],
   color: [['#e5263c', 'red'], ['#ff7a3c', 'orange'], ['#0b7a4b', 'green'], ['#0a6c8f', 'teal'], ['#1b4dff', 'blue'], ['#6b2fd0', 'purple'], ['#ff8fc0', 'pink'], ['#17131c', 'black']],
+  when: ['No rush', 'This month', 'As soon as possible'],
   extra: ['M-Pesa', 'WhatsApp button', 'Bookings', 'Delivery', 'Customer accounts', 'Reports', 'Kiswahili']
 };
-const pick = { kind: 'Shop', type: 'Website', feel: 'Bold', color: '#1b4dff', extra: new Set(['M-Pesa', 'WhatsApp button']) };
+const pick = { when: 'No rush', kind: 'Shop', type: 'Website', feel: 'Bold', color: '#1b4dff', extra: new Set(['M-Pesa', 'WhatsApp button']) };
 const FEEL = { Bold: ['"Dela Gothic One",Impact,sans-serif', '6px'], Calm: ['Onest,sans-serif', '14px'], Classy: ['Georgia,"Times New Roman",serif', '0px'], Playful: ['"Trebuchet MS",Onest,sans-serif', '999px'] };
 const light = hex => { const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)); return (r * 299 + g * 587 + b * 114) / 1000 > 140; };
 const name = () => $('p-name').value.trim() || 'Your business';
@@ -145,12 +154,13 @@ document.querySelectorAll('.opt').forEach(box => {
   CHOICES[k].forEach(c => {
     const [v, label] = Array.isArray(c) ? c : [c, c], b = document.createElement('button'); b.type = 'button';
     if (k === 'color') { b.style.setProperty('--d', v); b.setAttribute('aria-label', label); } else b.textContent = label;
-    b.onclick = () => { if (k === 'extra') { if (!pick.extra.delete(v)) pick.extra.add(v); } else pick[k] = v; draw(); };
+    b.onclick = () => { if (k !== 'type' && k !== 'when') sketched(); if (k === 'extra') { if (!pick.extra.delete(v)) pick.extra.add(v); } else pick[k] = v; draw(); };
     b.dataset.v = v; box.append(b);
   });
 });
-$('p-name').oninput = draw; $('maker').onsubmit = e => e.preventDefault();
+$('p-name').oninput = () => { sketched(); draw(); }; $('maker').onsubmit = e => e.preventDefault();
 
+let sketch = '';
 function draw() {
   document.querySelectorAll('.opt button').forEach(b => { const k = b.parentNode.dataset.k, v = b.dataset.v; b.setAttribute('aria-pressed', k === 'extra' ? pick.extra.has(v) : pick[k] === v); });
   const [title, sub, cta, art] = KINDS[pick.kind], on = light(pick.color) ? '#17131c' : '#ffffff', mini = $('mini'), extras = [...pick.extra];
@@ -162,9 +172,40 @@ function draw() {
   $('brief').textContent = `That is a step ${level} job out of 5. See what that means below.`;
   const color = CHOICES.color.find(c => c[0] === pick.color)[1];
   const text = `Hi Mark, I sketched this on your site.\nBusiness: ${name()} (${pick.kind.toLowerCase()})\nI want: ${pick.type.toLowerCase()}\nFeel: ${pick.feel.toLowerCase()}, mostly ${color}\nMust have: ${extras.join(', ') || 'keep it simple'}\nCan we talk?`;
+  sketch = text.split('\n').slice(1, -1).join('\n');
   $('p-wa').href = wa(text); $('p-sms').href = sms(text);
 }
 draw();
+
+/* describe page: opened from a template, from the bar on a template, or by itself */
+function way(v) { for (const x of ['sketch', 'describe']) $(x).hidden = x !== v; [...$('ways').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); }
+function sketched() { if ($('d-add').hidden) { $('d-add').hidden = false; $('d-sketch').checked = true; } }
+function choose(f) {
+  const t = WALL.find(w => w[0] === f), fig = $('d-pic');
+  $('d-pick').value = t ? f : ''; fig.hidden = !t;
+  if (t) { fig.querySelector('img').src = `img/designs/${f}.webp`; fig.querySelector('img').alt = t[1]; fig.querySelector('figcaption').textContent = `You picked ${t[1]}`; }
+  document.querySelectorAll('[data-pick]').forEach(a => a.textContent = a.dataset.pick === f ? 'Picked' : 'Pick this one');
+}
+$('ways').onclick = e => { const v = e.target.dataset.v; if (v) way(v); };
+$('d-pick').insertAdjacentHTML('beforeend', WALL.map(([f, n, kind]) => `<option value="${f}">${n} (${kind.toLowerCase()})</option>`).join(''));
+$('d-pick').onchange = e => choose(e.target.value);
+$('wall').addEventListener('click', e => { const f = e.target.dataset.pick; if (f) choose(f); });
+way('sketch'); choose(new URLSearchParams(location.search).get('pick'));
+$('d-form').onsubmit = e => {
+  e.preventDefault();
+  const v = id => $(id).value.trim(), t = WALL.find(w => w[0] === v('d-pick'));
+  const text = [`Hi Mark, I am ${v('d-name')}.`, `I want: ${pick.type.toLowerCase()}`, t && `Template I picked: ${t[1]}`, `What it should do: ${v('d-what')}`, v('d-who') && `Who will use it: ${v('d-who')}`, v('d-like') && `I like: ${v('d-like')}`, `When: ${pick.when.toLowerCase()}`, v('d-cash') && `I can spend: ${v('d-cash')}`, !$('d-add').hidden && $('d-sketch').checked && `\nMy sketch\n${sketch}`].filter(Boolean).join('\n');
+  if (e.submitter?.dataset.by === 'sms') location.href = sms(text);
+  else open(wa(text), '_blank', 'noopener');
+};
+
+/* BlitzMall: the guide opens when the download starts, and the points sum */
+document.querySelector('#shelf a[download="BlitzMall.apk"]').addEventListener('click', () => {
+  $('dl').hidden = false; $('dl').textContent = 'BlitzMall is downloading. Here is what to do next.';
+  setTimeout(() => $('start').scrollIntoView({ block: 'start' }), 600);
+});
+const sum = () => { const k = +$('c-in').value, p = Math.floor(k / 200); $('c-k').textContent = `KES ${k.toLocaleString()}`; $('c-p').textContent = p.toLocaleString(); $('c-v').textContent = `KES ${(p / 5).toLocaleString()}`; };
+$('c-in').oninput = sum; sum();
 
 /* message form */
 $('msg').onsubmit = e => {

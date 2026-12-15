@@ -31,6 +31,7 @@ const APPS = [
       { on: 'web', label: 'Open in the browser', href: 'https://blitzmall-backend.onrender.com', note: 'Works on iPhone too. Give it a minute to wake up' }
     ],
     qr: 'img/qr-blitzmall.svg',
+    guide: ['How to make an account and earn points', '#start'],
     more: ['Read how I built it', 'blitzmall.html']
   },
   {

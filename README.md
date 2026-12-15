@@ -29,7 +29,7 @@ The games live in `games/`. The phone and PC apps are made from that same folder
 | `apps.js` | The list of apps and games |
 | `blitzmall.html` | The BlitzMall story |
 | `cv.html` | The CV. After a change, print it to PDF over `downloads/Mark-Njoroge-CV.pdf` |
-| `designs/` | Ten sample websites, one folder each |
+| `designs/` | Sixteen website templates, one folder each. A new one also needs a line in `WALL` in `site.js` and a picture in `img/designs/` |
 | `games/` | The games |
 
 The phone number is in `index.html`, `cv.html`, `site.js` and `designs/ribbon.js`. The email is in `index.html` and `cv.html`.

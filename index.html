@@ -8,7 +8,7 @@
 <meta name="author" content="Mark Njoroge">
 <meta name="theme-color" content="#ff4330">
 <meta property="og:title" content="Mark Njoroge, RedMan. Software developer.">
-<meta property="og:description" content="Apps and games to download, ten sample websites to play with, and the number of the person who built them.">
+<meta property="og:description" content="Apps and games to download, sixteen website templates to pick from, and the number of the person who built them.">
 <meta property="og:image" content="https://redmanstores.github.io/img/share.jpg">
 <meta property="og:url" content="https://redmanstores.github.io/">
 <meta property="og:type" content="website">
@@ -38,7 +38,7 @@
 <header class="nav">
   <a class="logo" href="#top"><svg aria-hidden="true"><use href="#i-man"/></svg>RedMan</a>
   <nav class="main-tabs" id="main-tabs" aria-label="Main">
-    <a href="#apps">Apps and games</a><a href="#websites">Websites</a><a href="#portfolio">Portfolio</a>
+    <a href="#apps">Apps and games</a><a href="#websites">Website templates</a><a href="#portfolio">Portfolio</a>
   </nav>
   <a class="btn dark" href="#contact">Hire me</a>
 </header>
@@ -83,6 +83,41 @@
         <div><p>That is normal. It shows for every Android app that does not come from the Play Store.</p><ol><li>Open the downloaded file.</li><li>If your phone asks, allow your browser to install apps.</li><li>Go back and press Install.</li></ol><p>Already have BlitzMall? Install the new one on top of it.</p><p>On Windows, if a blue box appears, press More info, then Run anyway.</p></div></details>
     </div>
   </section>
+  <section class="begin" id="start">
+    <div class="wrap">
+      <p class="loading" id="dl" role="status" hidden></p>
+      <h2>New to BlitzMall? Start here.</h2>
+      <p class="lead">Install the app, make your account and start collecting points. It takes about two minutes.</p>
+      <div class="steps">
+        <ol>
+          <li><h3>Install it</h3><p>Open the file you downloaded and press <b>Install</b>. If your phone asks, allow your browser to install apps. On an iPhone or a computer, <a href="https://blitzmall-backend.onrender.com" target="_blank" rel="noopener">open the shop in your browser</a> instead.</p></li>
+          <li><h3>Type your phone number</h3><p>Use your own number, because your points and wallet live on it. Press <b>Continue</b>. No code is sent, so there is nothing to wait for.</p></li>
+          <li><h3>Fill in the short form</h3><p>Your name, then a PIN of 4 to 6 numbers, typed twice. <strong>Do not use your <span class="nb">M-Pesa</span> PIN.</strong></p></li>
+          <li><h3>Choose a security question</h3><p>Pick one and write an answer you will remember. It is how you get back in if you forget your PIN.</p></li>
+          <li><h3>Press Create account</h3><p>Did a friend invite you? Put their code in the <b>Referral code</b> box first. That is all. Next time, your PIN or fingerprint opens the app.</p></li>
+        </ol>
+        <div class="mock" aria-hidden="true"><img src="img/blitzmall-icon.webp" alt="" width="64" height="64"><b>Create your account</b><i>07xx xxx xxx</i><span>Your name</span><span>&bull; &bull; &bull; &bull;</span><span>&bull; &bull; &bull; &bull;</span><span>Choose a security question</span><span>Your answer</span><span>Referral code (optional)</span><em>Create account</em></div>
+      </div>
+      <p class="fine">BlitzMall will never call you to ask for your PIN. If somebody does, hang up.</p>
+    </div>
+  </section>
+  <section class="points" id="points">
+    <div class="wrap">
+      <h2>How loyalty points work</h2>
+      <p class="lead">You get 1 point for every KES 200 you spend, and 5 points are worth KES 1. Try it.</p>
+      <div class="calc">
+        <label for="c-in">If you spend <b id="c-k"></b><input type="range" id="c-in" min="200" max="30000" step="200" value="5000"></label>
+        <div class="res" aria-live="polite"><div><b id="c-p"></b>points</div><div><b id="c-v"></b>to spend at the shop</div></div>
+      </div>
+      <div class="three">
+        <div><h3>Get them</h3><ul><li><b>In the app:</b> points arrive when your order is delivered.</li><li><b>At the counter:</b> give your phone number when you pay.</li><li><b>Invite a friend:</b> when their first order is delivered, you get 100 points and they get 50. Find your code under <b>Me</b>, then <b>Invite friends</b>.</li></ul></div>
+        <div><h3>Use them</h3><ul><li><b>As cash:</b> press <b>Me</b>, then <b>Convert points</b>. The money goes to your wallet, and you can pay with it at checkout.</li><li><b>As a coupon:</b> press <b>Me</b>, then <b>Rewards store</b>, then <b>Redeem</b>. Type the code at checkout.</li></ul></div>
+        <div><h3>What they buy</h3><table><thead><tr><th>Points</th><th>Coupon</th></tr></thead><tbody><tr><td>100</td><td>KES 20 off</td></tr><tr><td>250</td><td>KES 50 off</td></tr><tr><td>500</td><td>KES 100 off</td></tr><tr><td>1,000</td><td>KES 200 off</td></tr></tbody></table></div>
+      </div>
+      <h3 class="q">Good to know</h3>
+      <ul class="know"><li>Each purchase is counted on its own, so one below KES 200 earns no points.</li><li>A coupon works once, only on your number, and lasts 30 days.</li><li>If you return something, the points it earned go back too.</li><li>After two delivered orders you can also spin the wheel and scratch the card for prizes.</li></ul>
+    </div>
+  </section>
   <section class="games" id="games">
     <div class="wrap">
       <h2>What is inside RedMan Games</h2>
@@ -96,16 +131,18 @@
 <div class="panel" id="websites">
   <section class="designs" id="designs">
     <div class="wrap">
-      <h2>Ten websites. Ten different worlds.</h2>
-      <p class="lead">I made these businesses up to show how far a design can go. Each has its own story and look, and every one works. Open them and press things.</p>
+      <h2>Website templates</h2>
+      <p class="lead">Pick one and I will make it yours, with your name, your pictures and your prices. Or create your own. The businesses here are made up, but every template works, so open them and press things.</p>
+      <div class="row start"><a class="btn lem big" href="#wall">Pick a template</a><a class="btn line big" href="#plan">Create my own</a></div>
       <div class="wall" id="wall"></div>
     </div>
   </section>
   <section class="plan" id="plan">
     <div class="wrap">
-      <h2>Sketch yours right now</h2>
-      <p class="lead">Press a few buttons and watch it change. If you like it, send it to me and we start from there.</p>
-      <div class="maker">
+      <h2>Create your own</h2>
+      <p class="lead">Sketch it with a few buttons, or describe it in your own words. Both come straight to me.</p>
+      <div class="tabs" id="ways" role="group" aria-label="How do you want to start?"><button data-v="sketch">Sketch it</button><button data-v="describe">Describe it</button></div>
+      <div class="maker" id="sketch">
         <form id="maker">
           <label class="f">Name of your business<input id="p-name" maxlength="24" placeholder="Mama Njeri Fashions" autocomplete="organization"></label>
           <fieldset><legend>It is a</legend><div class="opt" data-k="kind"></div></fieldset>
@@ -118,7 +155,31 @@
           <div class="frame" id="frame"><div class="mini" id="mini"></div></div>
           <p id="brief"></p>
           <div class="row"><a class="btn dark big" id="p-wa" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>Send this to RedMan</a><a class="btn line big" id="p-sms">Send as a text</a></div>
+          <a class="more" href="#describe">Add a description too</a>
         </div>
+      </div>
+      <div class="maker tell" id="describe">
+        <form id="d-form">
+          <h3>Describe what you want made</h3>
+          <label class="f">Your name<input id="d-name" maxlength="40" autocomplete="name" required></label>
+          <fieldset><legend>I want</legend><div class="opt" data-k="type"></div></fieldset>
+          <label class="f">Start from a template?<select id="d-pick"><option value="">No, make me something new</option></select></label>
+          <label class="f">What should it do?<textarea id="d-what" rows="7" maxlength="1500" required placeholder="Example: I sell school uniforms in Kitale. Parents should pick a size, pay with M-Pesa and collect at the shop. I want to see the day’s orders on my phone."></textarea></label>
+          <label class="f">Who will use it?<input id="d-who" maxlength="120" placeholder="Parents, and two people in my shop"></label>
+          <label class="f">Is there a site or app you like?<input id="d-like" maxlength="200" placeholder="Paste a link or write its name"></label>
+          <fieldset><legend>When do you need it?</legend><div class="opt" data-k="when"></div></fieldset>
+          <label class="f">What can you spend? (if you know)<input id="d-cash" maxlength="60" placeholder="KES"></label>
+          <label class="tick" id="d-add" hidden><input type="checkbox" id="d-sketch">Send my sketch with it</label>
+          <div class="row"><button class="btn dark big" data-by="wa"><svg><use href="#i-wa"/></svg>Send to RedMan</button><button class="btn line big" data-by="sms">Send as a text</button></div>
+          <p class="fine">Your description opens in WhatsApp or your texts, ready to go. Nothing is sent until you press send there.</p>
+        </form>
+        <aside class="tips">
+          <figure id="d-pic" hidden><img alt="" width="1000" height="650"><figcaption></figcaption></figure>
+          <h3>Not sure what to write?</h3>
+          <p>Write it the way you would say it on the phone. Spelling does not matter. Answer any of these:</p>
+          <ul><li>What do you sell, teach or offer?</li><li>What should a person be able to do on it? Order, book, pay, read, chat?</li><li>What do you do on paper today that you are tired of?</li><li>What must it never do?</li><li>Do you already have a logo, photos or a name for it?</li></ul>
+          <p>Then we talk, and I draw you a first version.</p>
+        </aside>
       </div>
     </div>
   </section>
@@ -161,7 +222,7 @@
       </div>
     </div>
     <div class="wrap doors">
-      <div><h3>You have a project</h3><p>A shop, a school, an idea, a site that needs saving. Freelance, for anyone anywhere.</p><div class="row"><a class="btn white big" href="#contact">Start a project</a></div></div>
+      <div><h3>You have a project</h3><p>A shop, a school, an idea, a site that needs saving. Freelance, for anyone anywhere.</p><div class="row"><a class="btn white big" href="#describe">Describe your project</a></div></div>
       <div><h3>You have a job</h3><p>You need a developer who has already shipped a real product and looked after it.</p><div class="row"><a class="btn white big" href="cv.html">Read my CV</a><a class="btn line big" href="https://github.com/yrngaffer" target="_blank" rel="noopener">GitHub</a></div></div>
     </div>
   </section>
@@ -197,7 +258,7 @@
         <h3>People ask</h3>
         <details><summary>How much does it cost?</summary><div><p>It depends on the size. One page is a small job, a whole shop system is a big one. Tell me what you need and what you can spend, and I will tell you honestly what that gets you.</p></div></details>
         <details><summary>I am not in Matunda. Can we still work?</summary><div><p>Yes. Everything can happen on the phone and online, wherever you are. If you are nearby, come to the shop.</p></div></details>
-        <details><summary>I have an idea but no design. Is that a problem?</summary><div><p>No. Use the sketch tool in the Websites tab, send a photo of a drawing, or show me a site you like. We start there.</p></div></details>
+        <details><summary>I have an idea but no design. Is that a problem?</summary><div><p>No. Describe it or sketch it under Website templates, send a photo of a drawing, or show me a site you like. We start there.</p></div></details>
         <details><summary><span>Can my customers pay with <span class="nb">M-Pesa</span>?</span></summary><div><p>Yes, I have built it into my own shop app. You will need a till or paybill number from Safaricom.</p></div></details>
         <details><summary>I already have a website. Can you fix it?</summary><div><p>Send me the link. I will look at it and tell you if it needs repairs or a fresh start.</p></div></details>
       </div>
@@ -236,7 +297,7 @@
 </main>
 
 <footer>
-  <div class="wrap"><b class="logo"><svg aria-hidden="true"><use href="#i-man"/></svg>RedMan</b><nav aria-label="Footer"><a href="#apps">Apps and games</a><a href="#websites">Websites</a><a href="#portfolio">Portfolio</a><a href="blitzmall.html">BlitzMall story</a><a href="cv.html">CV</a></nav><p>&copy; <span id="yr">2026</span> Mark Njoroge. Matunda, Kenya.</p></div>
+  <div class="wrap"><b class="logo"><svg aria-hidden="true"><use href="#i-man"/></svg>RedMan</b><nav aria-label="Footer"><a href="#apps">Apps and games</a><a href="#websites">Website templates</a><a href="#portfolio">Portfolio</a><a href="blitzmall.html">BlitzMall story</a><a href="cv.html">CV</a></nav><p>&copy; <span id="yr">2026</span> Mark Njoroge. Matunda, Kenya.</p></div>
 </footer>
 <a class="float" href="https://wa.me/254742540347" target="_blank" rel="noopener" aria-label="WhatsApp Mark"><svg><use href="#i-wa"/></svg></a>
 <script src="apps.js"></script>
