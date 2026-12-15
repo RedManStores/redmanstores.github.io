@@ -80,7 +80,7 @@ $('shelf').innerHTML = APPS.map((a, n) => {
       </div>
       <div class="side">
         <div class="get">${a.get.map((g, i) => `<a id="get-${n}-${i}" class="${g === best ? 'mine' : ''}" href="${g.href}" ${g.save ? `download="${g.save}"` : g.href.startsWith('http') && g.on === 'web' ? 'target="_blank" rel="noopener"' : ''}><svg aria-hidden="true"><use href="#i-${g.on}"/></svg><b>${g.label}</b><span>${g.note}</span></a>`).join('')}</div>
-        ${a.qr && here !== 'android' && here !== 'ios' ? `<div class="qr"><img src="${a.qr}" alt="QR code for the ${a.name} Android app" width="104" height="104" loading="lazy"><span>On a computer? Point your Android phone’s camera here.</span></div>` : ''}
+        ${a.qr && here !== 'android' && here !== 'ios' ? `<div class="qr"><img src="${a.qr}" alt="QR code that opens this page on your phone" width="104" height="104" loading="lazy"><span>On a computer? Point your phone’s camera here to open this page on it.</span></div>` : ''}
         ${check ? `<details class="sha"><summary>Check the file is really mine</summary><p>SHA-256 of the Android file:<br><code>${check.check}</code></p></details>` : ''}
       </div>
     </div></article>`;
