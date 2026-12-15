@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<title>Mtaa Wetu Homes</title>
+<meta name="description" content="Sample property website: slide the years, watch a street get built, tap a house to see its price and monthly cost.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;700;800&family=Onest:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light;--lil:#cdb9ff;--ink:#1b1233;--hot:#ff5c35}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--lil);color:var(--ink);font:16.5px/1.55 Onest,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Gabarito,system-ui,sans-serif;line-height:1.02;margin:0}
+button,input{font:inherit;color:inherit}:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+.map{display:grid;grid-template-columns:minmax(0,1fr) 400px;min-height:calc(100vh - 44px)}
+.town{display:grid;grid-template-rows:auto 1fr auto;padding:30px max(3vw,16px) 22px}
+.town h1{font-size:clamp(34px,4.4vw,62px);font-weight:800;max-width:14em}
+.town svg{width:100%;height:100%;max-height:64vh;display:block}
+.lot{cursor:pointer}.lot:focus-visible{outline:none}.lot:focus-visible .ring,.lot.sel .ring{opacity:1}.ring{opacity:0}
+.lot .body{transition:transform .5s cubic-bezier(.2,1.3,.4,1),opacity .3s}.lot.no .body{transform:translateY(-70px);opacity:0}.lot.no{pointer-events:none}
+.years{display:grid;grid-template-columns:auto 1fr;gap:4px 20px;align-items:center;max-width:900px}
+.years output{font:800 clamp(38px,5vw,64px)/1 Gabarito;font-variant-numeric:tabular-nums}.years input{width:100%;height:44px;accent-color:var(--hot)}.years p{grid-column:1/-1;margin:0;font-size:18.5px;min-height:3.2em;max-width:60ch}
+aside{background:#fff;padding:30px 28px;display:flex;flex-direction:column;gap:14px}
+aside h2{font-size:34px}aside .price{font:800 40px/1 Gabarito}aside p{margin:0}.facts{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:0}.facts li{background:#efe9ff;border-radius:8px;padding:5px 12px}
+label{display:grid;font-weight:600}label span{display:flex;justify-content:space-between}label input{width:100%;height:38px;accent-color:var(--hot)}
+.month{background:var(--ink);color:#fff;border-radius:18px;padding:18px 20px}.month strong{display:block;font:800 44px/1.05 Gabarito;color:var(--lil)}
+.split{display:flex;height:16px;border-radius:5px;overflow:hidden;gap:2px;margin:10px 0 8px}.split i{background:var(--lil)}.split i+i{background:var(--hot)}.month small{display:flex;justify-content:space-between;font-size:14.5px}
+.go{background:var(--hot);border:0;border-radius:999px;min-height:52px;font-weight:600;cursor:pointer;color:#1b1233}.go:hover{background:#ff7a59}
+@media(max-width:980px){.map{grid-template-columns:minmax(0,1fr)}.town{padding-bottom:30px}.town svg{max-height:none}}
+</style>
+</head>
+<body>
+<main class="map"><section class="town"><h1>Slide the years. Then pick your door.</h1><svg viewBox="0 0 1000 600" id="town" role="group" aria-label="The street"></svg>
+<div class="years"><output id="yr"></output><input type="range" id="y" min="0" max="7" step="1" value="7" aria-label="Year"><p id="cap"></p></div></section>
+<aside aria-live="polite"><h2 id="n"></h2><div class="price" id="p"></div><ul class="facts" id="f"></ul><p id="d"></p>
+<label><span>Deposit <b id="dv"></b></span><input type="range" id="dep" min="5" max="70" value="20"></label><label><span>Interest a year <b id="rv"></b></span><input type="range" id="rate" min="6" max="20" step="0.5" value="13.5"></label><label><span>Years to pay <b id="tv"></b></span><input type="range" id="term" min="3" max="25" value="15"></label>
+<div class="month">Each month<strong id="m"></strong><div class="split"><i id="s1"></i><i id="s2"></i></div><small><span id="k1"></span><span id="k2"></span></small></div>
+<button class="go" id="go">Visit this house</button><p id="ok" role="status"></p></aside></main>
+<script src="../ribbon.js" data-name="Mtaa Wetu Homes"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+// draws one building seen from above the corner: w wide, d deep, f floors
+const house=(w,d,f,wall,shade,roof,flat)=>{const h=f*44,pt=(a,b,z)=>`${((a-b)*.866).toFixed(1)} ${((a+b)*.5-z).toFixed(1)}`,poly=(p,fill)=>`<path d="M${p.join('L')}z" fill="${fill}"/>`;
+ let o=`<g class="ring">${poly([pt(-18,-18,0),pt(w+18,-18,0),pt(w+18,d+18,0),pt(-18,d+18,0)],'#fff')}</g>`+poly([pt(-8,-8,0),pt(w+30,-8,0),pt(w+30,d+10,0),pt(-8,d+10,0)],'#00000022')+'<g class="body">';
+ o+=poly([pt(0,d,0),pt(w,d,0),pt(w,d,h),pt(0,d,h)],wall)+poly([pt(w,0,0),pt(w,d,0),pt(w,d,h),pt(w,0,h)],shade);
+ for(let k=0;k<f;k++){const z=k*44+13,n=Math.max(1,w/42|0),q=Math.max(1,d/42|0);for(let i=0;i<n;i++){const a=(i+.5)*w/n;o+=k===0&&i===0?poly([pt(a-10,d,0),pt(a+10,d,0),pt(a+10,d,33),pt(a-10,d,33)],'#1b1233'):poly([pt(a-11,d,z),pt(a+11,d,z),pt(a+11,d,z+21),pt(a-11,d,z+21)],'#fff6c9')}
+  for(let i=0;i<q;i++){const b=(i+.5)*d/q;o+=poly([pt(w,b-11,z),pt(w,b+11,z),pt(w,b+11,z+21),pt(w,b-11,z+21)],'#ffe08a')}}
+ if(flat)o+=poly([pt(-5,d+5,h),pt(w+5,d+5,h),pt(w+5,d+5,h-9),pt(-5,d+5,h-9)],'#fff')+poly([pt(w+5,-5,h),pt(w+5,d+5,h),pt(w+5,d+5,h-9),pt(w+5,-5,h-9)],'#e4dcf5')+poly([pt(-5,-5,h),pt(w+5,-5,h),pt(w+5,d+5,h),pt(-5,d+5,h)],roof);
+ else{const r=38,fr=[pt(-8,d+8,h-6),pt(w+8,d+8,h-6),pt(w+8,d/2,h+r),pt(-8,d/2,h+r)];o+=poly([pt(w,0,h),pt(w,d,h),pt(w,d/2,h+r)],shade)+poly([pt(-8,-8,h-6),pt(w+8,-8,h-6),pt(w+8,d/2,h+r),pt(-8,d/2,h+r)],roof)+poly(fr,roof)+poly(fr,'#ffffff30')}return o+'</g>'};
+const tree=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})"><ellipse cx="6" cy="2" rx="22" ry="8" fill="#00000020"/><path d="M-4-30h8V2h-8z" fill="#6d3f27"/><circle cy="-48" r="25" fill="#2f9e57"/><path d="M6-72a25 25 0 0 1 6 47c8-16 8-34-6-47z" fill="#1f7d42"/></g>`;
+const H=[
+ {n:'The First House',yr:1989,x:250,y:262,a:[92,76,1,'#ffd84d','#e8b51c','#ff5c35'],b:2,p:5.2,t:'Two rooms, then four. The lemon tree at the back is older than the road.',c:'Mzee Kamau builds one yellow house beside a footpath. People ask why so far from town. He says town is coming.'},
+ {n:'Auntie Rose’s',yr:1994,x:420,y:170,a:[92,78,1,'#ff9ac1','#e8739f','#1b1233'],b:3,p:6.1,t:'Pink, because the shop had too much pink. Big kitchen, best veranda on the street.',c:'His sister Rose moves in next door and opens a kiosk in her window. Now there is a reason to stop.'},
+ {n:'The Twins’ House',yr:2001,x:520,y:330,a:[104,80,2,'#fff','#e0d4ff','#ff5c35'],b:4,p:11.5,t:'Two front rooms of exactly the same size, measured twice.',c:'The twins come back from Nairobi with the first car on the street and nowhere to park it. They build a drive.'},
+ {n:'Stage View Flats',yr:2008,x:690,y:232,a:[86,86,3,'#8f71e3','#7355cc','#fff',1],b:2,p:4.4,t:'Two bedrooms on the second floor. You can see the matatu coming and still catch it.',c:'The footpath becomes a tarmac road. The stage gets a name. Three floors go up and nobody complains about the view.'},
+ {n:'Green Gate',yr:2013,x:300,y:420,a:[96,80,2,'#36c3c9','#1f9ca3','#1b1233'],b:3,p:8.9,t:'A quiet corner, a proper borehole and a gate that has been painted every year.',c:'Electricity stops going off every evening. The twins’ children start a football team in the open plot.'},
+ {n:'Bakery House',yr:2018,x:120,y:356,a:[84,74,1,'#ff7f66','#e0604a','#fff'],b:2,p:4.9,t:'The old bakery, turned into a home. It still smells of bread when it rains.',c:'Rose’s kiosk turns into a bakery, then a bakery with a queue. The football team gets shirts.'},
+ {n:'Kamau Towers',yr:2023,x:800,y:356,a:[92,92,5,'#4a7dff','#2f5fdd','#fff',1],b:3,p:9.7,t:'Fifth floor, lift, sunset. Named after Mzee, who refused to go above the second.',c:'Five floors and a lift. Mzee Kamau cuts the ribbon, sits down, and says: I told you town was coming.'},
+ {n:'Yours',yr:2026,x:530,y:486,a:[92,76,1,'#b8f5d0','#86d9a6','#ff5c35'],b:3,p:7.4,t:'New, empty and waiting. The neighbours have already asked what you cook.',c:'One plot left, right in the middle of everybody. The football team would like you to have a goalkeeper.'}];
+let sel=7;
+$('town').innerHTML=`<path d="M500 20L980 296 500 574 20 296z" fill="#b89cf7"/><path d="M500 574l480-278v24L500 598 20 320v-24z" fill="#8566d6"/><path d="M170 210l62-36 650 375-62 36z" fill="#6a4cc2" opacity=".0"/><path d="M300 136l58-34 480 277-58 34z" fill="#7a5bd0" transform="translate(-72 60)"/><path d="M${Array.from({length:9},(_,i)=>`${272+i*52} ${191+i*30}l26 15`).join('M')}" stroke="#fff" stroke-width="5"/>`+tree(150,262,.9)+tree(470,96,.8)+tree(840,262,1)+tree(660,470,1.1)+tree(400,524,.9)+H.map((h,i)=>({h,i})).sort((a,b)=>a.h.y-b.h.y).map(({h,i})=>`<g class="lot" data-i="${i}" tabindex="0" role="button" aria-label="${h.n}" transform="translate(${h.x} ${h.y-40})">${house(...h.a)}</g>`).join('');
+function show(){const h=H[sel],P=h.p*1e6,D=$('dep').value/100,r=$('rate').value/1200,t=$('term').value*12,L=P*(1-D),m=L*r/(1-Math.pow(1+r,-t)),I=m*t-L,M=x=>(x/1e6).toFixed(1)+'M';
+ $('n').textContent=h.n;$('p').textContent=`KES ${h.p} million`;$('f').innerHTML=`<li>${h.b} bedrooms</li><li>Built ${h.yr}</li><li>${h.a[6]?'Flat':'House'}</li>`;$('d').textContent=h.t;$('dv').textContent=`${$('dep').value}% (KES ${M(P*D)})`;$('rv').textContent=$('rate').value+'%';$('tv').textContent=$('term').value;$('m').textContent='KES '+Math.round(m).toLocaleString('en-KE');$('s1').style.width=L/(L+I)*100+'%';$('s2').style.width=I/(L+I)*100+'%';$('k1').textContent='Loan '+M(L);$('k2').textContent='Interest '+M(I);
+ document.querySelectorAll('.lot').forEach(g=>g.classList.toggle('sel',+g.dataset.i===sel))}
+function year(){const k=+$('y').value;$('yr').textContent=H[k].yr;$('cap').textContent=H[k].c;document.querySelectorAll('.lot').forEach(g=>{const no=+g.dataset.i>k;g.classList.toggle('no',no);g.setAttribute('tabindex',no?-1:0)});sel=k;$('ok').textContent='';show()}
+$('y').oninput=year;['dep','rate','term'].forEach(i=>$(i).oninput=show);
+const pick=e=>{const g=e.target.closest('.lot');if(g){sel=+g.dataset.i;$('ok').textContent='';show()}};$('town').onclick=pick;$('town').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(e)}};
+$('go').onclick=()=>$('ok').textContent=`We will walk you through ${H[sel].n} on Saturday at 10. Bring comfortable shoes.`;year();
+}
+</script>
+</body></html>

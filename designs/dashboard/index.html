@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<title>Hesabu</title>
+<meta name="description" content="Sample business dashboard: drag a paper shop notebook away to reveal the same numbers as a live dashboard.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=Gochi+Hand&display=swap">
+<style>
+:root{color-scheme:light;--mint:#b8f5d0;--ink:#0b0f0d;--mute:#56615b;--line:#dfe5e1}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Space Grotesk",system-ui;line-height:1.1;margin:0;font-weight:600}h2{font-size:20px}
+button,input{font:inherit;color:inherit}:focus-visible{outline:3px solid #0b0f0d;outline-offset:2px}
+.tale{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);align-items:stretch;border-bottom:2px solid}
+.tale>div:first-child{padding:44px max(3vw,16px);align-self:center}.tale h1{font-size:clamp(32px,4vw,54px);letter-spacing:-.02em}.tale p{font-size:18px;max-width:42ch}
+.cmp{position:relative;min-height:520px;overflow:hidden;background:var(--mint);touch-action:pan-y}
+.cmp>div{position:absolute;inset:0;padding:34px clamp(18px,4vw,50px)}
+.app .n{font:700 clamp(44px,6vw,80px)/1 "Space Grotesk";letter-spacing:-.03em}.app .b{display:grid;grid-template-columns:92px 1fr auto;gap:10px;align-items:center;margin-top:13px}.app .b i{height:20px;background:var(--ink);border-radius:0 4px 4px 0}.app .w{margin-top:24px;background:var(--ink);color:#fff;border-radius:10px;padding:12px 16px}
+.book{background:#f6efd9 repeating-linear-gradient(#0000 0 33px,#7aa7d6 33px 34px);clip-path:inset(0 calc(100% - var(--x)) 0 0);font:27px/34px "Gochi Hand",cursive;color:#1d3a8a;--x:56%}
+.book::before{content:"";position:absolute;left:clamp(8px,2.4vw,30px);top:0;bottom:0;border-left:2px solid #e0746f}.book p{margin:0;max-width:none;font-size:inherit;white-space:nowrap}.book s{opacity:.6}.book .stain{position:absolute;width:150px;height:150px;border-radius:50%;border:9px solid #9a6a3355;left:34%;bottom:40px}
+.cmp>.bar{inset:0 auto 0 56%;width:4px;padding:0;margin-left:-2px;background:var(--ink);pointer-events:none}.bar::after{content:"◂ ▸";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--ink);color:#fff;border-radius:999px;padding:10px 14px;white-space:nowrap;letter-spacing:3px}
+.cmp input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}.cmp:focus-within .bar{outline:3px solid #fff}
+header{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;padding:14px max(3vw,16px);border-bottom:2px solid}header b{font:700 22px "Space Grotesk"}
+.seg{display:flex;border:2px solid;border-radius:10px;overflow:hidden;margin-left:auto}.seg button{border:0;background:#fff;min-height:44px;padding:0 16px;cursor:pointer;font-weight:600}.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr)}
+.big{background:var(--mint);padding:34px max(3vw,16px) 30px;display:grid;align-content:space-between;gap:26px}.big strong{display:block;font:700 clamp(46px,6.2vw,84px)/.95 "Space Grotesk";letter-spacing:-.03em;margin:8px 0 12px}
+.small{display:grid;grid-template-columns:1fr 1fr;gap:18px}.small div{border-top:2px solid;padding-top:8px}.small b{display:block;font:600 25px "Space Grotesk"}
+.chart{padding:26px max(3vw,16px);position:relative}.chart svg{width:100%;height:330px;display:block;margin-top:10px;touch-action:pan-y}
+.tip{position:absolute;background:var(--ink);color:#fff;border-radius:8px;padding:7px 11px;font-size:14px;pointer-events:none;transform:translate(-50%,-118%);white-space:nowrap}
+.low{display:grid;grid-template-columns:1fr 1fr;border-top:2px solid}.low section{padding:26px max(3vw,16px)}.low section+section{border-left:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;margin-top:10px}td{padding:9px 4px;border-bottom:1px solid var(--line)}td:nth-child(2){text-align:right;font-variant-numeric:tabular-nums}td:last-child{text-align:right}
+.nudge{border:2px solid;border-radius:999px;background:#fff;min-height:40px;padding:0 14px;cursor:pointer;font-weight:600}.nudge:disabled{background:var(--mint);cursor:default}
+#q{width:100%;min-height:46px;border:2px solid;border-radius:10px;padding:8px 12px;margin-top:12px;background:#fff;font-size:16px}
+.st{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}.st .lo{background:var(--ink);color:#fff;border-radius:6px;padding:0 8px}
+.note{padding:14px max(3vw,16px);color:var(--mute);font-size:14px;margin:0}
+@media(max-width:900px){.tale,.main,.low{grid-template-columns:minmax(0,1fr)}.low section+section{border-left:0;border-top:1px solid var(--line)}.chart svg{height:250px}.cmp{min-height:470px}.book{font-size:23px}}@media(max-width:520px){.seg{margin:0;width:100%}.seg button{flex:1;padding:0 6px}}
+</style>
+</head>
+<body>
+<section class="tale"><div><h1>Achieng’s notebook knew everything. It just would not tell her.</h1><p>For nine years her shop lived in one exercise book: who bought, who owes, what finished. Then tea got poured on October.</p><p>Pull the page across and see the same day in Hesabu.</p></div>
+<div class="cmp" id="cmp"><div class="app"><h2>Tuesday</h2><div class="n">KES 18,420</div><span>1,300 more than last Tuesday</span><div class="b"><span>Flour</span><i style="width:100%"></i><b>6,200</b></div><div class="b"><span>Oil</span><i style="width:77%"></i><b>4,800</b></div><div class="b"><span>Milk</span><i style="width:47%"></i><b>2,900</b></div><div class="b"><span>The rest</span><i style="width:73%"></i><b>4,520</b></div><div class="w">Milk will finish tomorrow at about 10.</div></div>
+<div class="book" id="book"><p>Tuesday</p><p>unga 6 200 ✓</p><p>oil  4 800  <s>4 080</s></p><p>milk 2 900 ??</p><p>Kiprono 1 800 (says Friday)</p><p>other things 4 520</p><p><s>17 900</s>  <s>18 240</s></p><p>total 18 420 I think</p><p>&nbsp;</p><p>buy milk!!! how many?</p><p>&nbsp;</p><p>ask who is “the tall one”, owes 720</p><i class="stain"></i></div>
+<div class="bar" id="bar"></div><input type="range" id="x" min="0" max="100" value="56" aria-label="Slide between notebook and dashboard"></div></section>
+<header><b>Hesabu</b><span>Good morning, Achieng</span><div class="seg" id="seg"><button data-d="7">7 days</button><button data-d="30">30 days</button><button data-d="90">90 days</button></div></header>
+<div class="main"><div class="big"><div><h2 id="lab"></h2><strong id="tot"></strong><span id="cmpd"></span></div><div class="small"><div>Profit<b id="pro"></b></div><div>Paid by M-Pesa<b>64%</b></div><div>Customers<b id="cu"></b></div><div>Best day<b id="bd"></b></div></div></div>
+<div class="chart" id="chart"><h2>Sales each day</h2><svg id="svg" role="img"></svg><div class="tip" id="tip" hidden></div></div></div>
+<div class="low"><section><h2>Who owes you</h2><table><tbody id="owe"></tbody></table></section><section><h2>Stock</h2><input id="q" type="search" placeholder="Search an item" aria-label="Search stock"><div id="st"></div></section></div>
+<p class="note">Sample numbers, made up for this design.</p>
+<script src="../ribbon.js" data-name="Hesabu dashboard"></script>
+<script>
+{
+const $=i=>document.getElementById(i),k=n=>Math.round(n).toLocaleString('en-KE');
+$('x').oninput=()=>{$('book').style.setProperty('--x',$('x').value+'%');$('bar').style.left=$('x').value+'%'};
+let s=11;const R=()=>(s=s*16807%2147483647)/2147483647;
+const all=Array.from({length:180},(_,i)=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-179+i);const w=d.getDay();return{d,v:Math.round((11000+i*38+(w===6?7000:w===0?-4500:0)+(d.getDate()<4?4200:0)+R()*5500)/10)*10}});let days=30,geo;
+const fmt=d=>d.toLocaleDateString('en-KE',{weekday:'short',day:'numeric',month:'short'});
+function draw(){const v=all.slice(-days),p=all.slice(-2*days,-days),sum=a=>a.reduce((x,y)=>x+y.v,0),t=sum(v),ch=(t/sum(p)-1)*100;$('lab').textContent=`Sales, last ${days} days`;$('tot').textContent='KES '+(t>=1e6?(t/1e6).toFixed(2)+'M':k(t));$('cmpd').textContent=`${ch>=0?'Up':'Down'} ${Math.abs(ch).toFixed(1)}% on the ${days} days before`;$('pro').textContent='KES '+k(t*.218);$('cu').textContent=k(t/410);$('bd').textContent=v.reduce((a,c)=>c.v>a.v?c:a).d.toLocaleDateString('en-KE',{day:'numeric',month:'short'});
+ const el=$('svg'),W=el.clientWidth,H=el.clientHeight,L=40,B=26,mx=Math.ceil(Math.max(...v.map(x=>x.v))/10000)*10000,x=i=>L+i*(W-L-12)/(v.length-1),y=n=>10+(1-n/mx)*(H-B-10);let h='';for(let g=0;g<=mx;g+=10000)h+=`<line x1="${L}" x2="${W}" y1="${y(g)}" y2="${y(g)}" stroke="#dfe5e1"/><text x="0" y="${y(g)+5}" font-size="13" fill="#56615b">${g/1000}k</text>`;
+ const line=v.map((q,i)=>`${i?'L':'M'}${x(i).toFixed(1)} ${y(q.v).toFixed(1)}`).join('');h+=`<path d="${line}L${x(v.length-1)} ${y(0)}L${L} ${y(0)}z" fill="#b8f5d0" opacity=".55"/><path d="${line}" fill="none" stroke="#0b0f0d" stroke-width="2" stroke-linejoin="round"/>`;
+ const n=W<480?3:5;for(let i=0;i<n;i++){const j=Math.round(i*(v.length-1)/(n-1));h+=`<text x="${x(j)}" y="${H-4}" font-size="13" fill="#56615b" text-anchor="${i===0?'start':i===n-1?'end':'middle'}">${v[j].d.toLocaleDateString('en-KE',{day:'numeric',month:'short'})}</text>`}
+ h+='<g id="cur" visibility="hidden"><line y1="10" stroke="#0b0f0d" stroke-dasharray="3 3"/><circle r="5" fill="#0b0f0d" stroke="#fff" stroke-width="2"/></g>';el.innerHTML=h;el.setAttribute('aria-label',`Line chart of daily sales for ${days} days, total KES ${k(t)}`);geo={v,x,y,L,W,H,B};$('tip').hidden=true;
+ document.querySelectorAll('#seg button').forEach(q=>q.setAttribute('aria-pressed',+q.dataset.d===days))}
+$('svg').onpointermove=e=>{const{v,x,y,L,W,H,B}=geo,r=$('svg').getBoundingClientRect(),i=Math.max(0,Math.min(v.length-1,Math.round((e.clientX-r.left-L)/((W-L-12)/(v.length-1))))),c=$('cur');c.setAttribute('visibility','visible');const l=c.firstChild;l.setAttribute('x1',x(i));l.setAttribute('x2',x(i));l.setAttribute('y2',H-B);c.lastChild.setAttribute('cx',x(i));c.lastChild.setAttribute('cy',y(v[i].v));const t=$('tip');t.hidden=false;t.textContent=`${fmt(v[i].d)}: KES ${k(v[i].v)}`;const pr=$('chart').getBoundingClientRect();t.style.left=Math.max(100,Math.min(pr.width-110,r.left-pr.left+x(i)))+'px';t.style.top=r.top-pr.top+y(v[i].v)+'px'};
+$('svg').onpointerleave=()=>{$('tip').hidden=true;$('cur').setAttribute('visibility','hidden')};$('seg').onclick=e=>{if(e.target.dataset.d){days=+e.target.dataset.d;draw()}};
+const O=[['Kiprono','says Friday',1800],['Wekesa Hardware','end of month',6300],['Mama Njeri','paying in two',2450],['The tall one','now named: Dennis',720]];$('owe').innerHTML=O.map(o=>`<tr><td>${o[0]}<br><small>${o[1]}</small></td><td>${k(o[2])}</td><td><button class="nudge" aria-label="Remind ${o[0]}">Remind</button></td></tr>`).join('');$('owe').onclick=e=>{const b=e.target.closest('.nudge');if(b){b.textContent='Sent';b.disabled=true}};
+const S=[['Rice 1kg',54],['Maize flour 2kg',9],['Cooking oil 1L',31],['Soap bar',120],['Milk 500ml',6],['Tea leaves 250g',44],['Sugar 1kg',12],['Salt 500g',73]];const st=()=>{const q=$('q').value.toLowerCase(),r=S.filter(x=>x[0].toLowerCase().includes(q)).sort((a,b)=>a[1]-b[1]).slice(0,5);$('st').innerHTML=r.map(x=>`<div class="st"><span>${x[0]}</span><b class="${x[1]<15?'lo':''}">${x[1]<15?'Only ':''}${x[1]} left</b></div>`).join('')||'<p>No item with that name.</p>'};$('q').oninput=st;st();
+const ro=new ResizeObserver(draw);ro.observe($('svg'));draw();
+}
+</script>
+</body></html>

@@ -1,0 +1,2033 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Controller Aim Tuner</title><link rel="icon" href="icon.svg" type="image/svg+xml">
+</head>
+<body>
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+/* Layout: a full-bleed desert-night arena canvas; menu screens float over it as one console panel; results scroll in a single 980px column */
+:root{
+  --night:#140f26;
+  --dusk:#221a3f;
+  --panel:rgba(27,20,52,.88);
+  --line:#3d3166;
+  --sand:#f4e8d4;
+  --muted:#b6aacb;
+  --sun:#ff8a3d;
+  --sun-soft:#ffb766;
+  --ok:#45d8c3;
+  --warn:#ffd35c;
+  --bad:#ff5170;
+  --xa:#5fd068; --xb:#ff5a5a; --xx:#4aa3ff; --xy:#ffd23f;
+  --pc:#8fb4ff; --po:#ff7a7a; --ps:#f39bd6; --pt:#5fd6ad;
+  --f-display:"Bungee","Impact","Arial Black",sans-serif;
+  --f-body:"Barlow","Segoe UI",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--night);color:var(--sand);font-family:var(--f-body);font-size:16px;line-height:1.45;overflow:hidden}
+body.playing{cursor:none}
+#game{position:fixed;inset:0;width:100%;height:100%;display:block}
+.screen{position:fixed;inset:0;display:flex;align-items:flex-start;justify-content:center;padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));background:radial-gradient(ellipse at 50% 35%,rgba(20,15,38,.25),rgba(20,15,38,.82));overflow-y:auto}
+.console{width:min(820px,100%);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:clamp(18px,4vw,30px);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:grid;gap:20px;box-shadow:0 30px 80px rgba(0,0,0,.45);margin:auto}
+.console.narrow{width:min(460px,100%)}
+.stack{display:grid;gap:10px;min-width:0}
+.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--sun-soft)}
+h1,h2,h3{margin:0;text-wrap:balance}
+h1{font-family:var(--f-display);font-weight:400;font-size:clamp(28px,5.6vw,48px);line-height:1.04}
+h2{font-family:var(--f-display);font-weight:400;font-size:clamp(22px,3.6vw,30px);line-height:1.1}
+h3{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+p{margin:0;max-width:64ch;color:var(--muted)}
+.small{font-size:14px}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);font-family:var(--f-mono);font-size:13px;max-width:100%;overflow-wrap:anywhere}
+.pill .dot{flex:none;width:9px;height:9px;border-radius:50%;background:var(--muted)}
+.pill.on{border-color:rgba(69,216,195,.6)}
+.pill.on .dot{background:var(--ok);box-shadow:0 0 10px var(--ok)}
+.pill.warn{border-color:rgba(255,211,92,.55);color:var(--warn)}
+.pill.wait .dot{animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.25}}
+canvas.viz{width:100%;height:auto;display:block;border-radius:10px;background:rgba(10,7,22,.55);border:1px solid var(--line)}
+.alert{border:1px solid rgba(255,81,112,.6);background:rgba(255,81,112,.08);border-radius:10px;padding:14px 16px;display:grid;gap:8px}
+.alert strong{color:var(--bad)}
+.alert.info{border-color:rgba(255,211,92,.5);background:rgba(255,211,92,.06)}
+.alert.info strong{color:var(--warn)}
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.game{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:2px;align-content:start;padding:12px 14px;border-radius:10px;border:1.5px solid var(--line);background:rgba(10,7,22,.4);min-width:0}
+.game b{font-size:16px;line-height:1.2}
+.game span{font-size:13px;color:var(--muted)}
+.game[aria-pressed="true"]{border-color:var(--sun);background:rgba(255,138,61,.1)}
+.game[aria-pressed="true"] b{color:var(--sun-soft)}
+[data-nav]:focus{outline:none}
+[data-nav]:focus-visible,body.padnav [data-nav]:focus{outline:2px solid var(--sun-soft);outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:10px;padding:12px 18px;border-radius:10px;background:var(--sun);color:#1b1020;font-weight:700;font-size:16px}
+.btn:hover{background:var(--sun-soft)}
+.btn.ghost{background:transparent;color:var(--sand);border:1.5px solid var(--line)}
+.btn.ghost:hover{border-color:var(--sun-soft)}
+.link{all:unset;cursor:pointer;color:var(--sun-soft);text-decoration:underline;text-underline-offset:3px;font-size:15px;width:max-content;max-width:100%}
+.gb{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:12px;font-family:var(--f-mono);font-size:12px;font-weight:600;background:#2c2350;color:var(--sand);border:1px solid rgba(255,255,255,.15);flex:none;box-sizing:border-box}
+.gb.wide{padding:0 8px;border-radius:6px}
+.g-xa{background:var(--xa);color:#0d1a0f}.g-xb{background:var(--xb);color:#200}.g-xx{background:var(--xx);color:#061528}.g-xy{background:var(--xy);color:#221a00}
+.g-pc{color:var(--pc)}.g-po{color:var(--po)}.g-ps{color:var(--ps)}.g-pt{color:var(--pt)}
+.hint{display:flex;flex-wrap:wrap;gap:14px;align-items:center;font-size:14px;color:var(--muted)}
+.hint span.k{display:inline-flex;gap:6px;align-items:center}
+.calib-grid{display:grid;grid-template-columns:1fr 1.1fr;gap:22px;align-items:center}
+@media (max-width:680px){.calib-grid{grid-template-columns:1fr}}
+.calib-copy{display:grid;gap:12px;min-width:0}
+.bar{height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--sun),var(--sun-soft));border-radius:99px;transition:width .12s linear}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.steps li{font-family:var(--f-mono);font-size:12px;padding:4px 9px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+.steps li.active{border-color:var(--sun);color:var(--sand)}
+.steps li.done{border-color:rgba(69,216,195,.5);color:var(--ok)}
+.steps li.skip{text-decoration:line-through}
+.health{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.chip{display:grid;gap:2px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(10,7,22,.35)}
+.chip b{font-family:var(--f-mono);font-size:18px;font-variant-numeric:tabular-nums}
+.chip span{font-size:13px;color:var(--muted)}
+.state{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;letter-spacing:.04em}
+.state::before{content:"";width:8px;height:8px;border-radius:2px;background:currentColor}
+.s-ok{color:var(--ok)}.s-warn{color:var(--warn)}.s-bad{color:var(--bad)}
+.wz-big{font-family:var(--f-display);font-size:clamp(20px,3.4vw,28px);line-height:1.15;color:var(--sand)}
+.wz-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.wz-list li{font-family:var(--f-mono);font-size:12px;padding:6px 9px;border-radius:8px;border:1px solid var(--line);color:var(--muted);overflow-wrap:anywhere}
+.wz-list li.done{border-color:rgba(69,216,195,.5);color:var(--ok)}
+.wz-list li.active{border-color:var(--sun);color:var(--sand)}
+/* results */
+.results{background:rgba(14,10,28,.94)}
+.sheet{width:min(980px,100%);display:grid;gap:18px;padding-block:8px 40px}
+.r-head{display:grid;gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,3vw,24px);display:grid;gap:14px;min-width:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media (max-width:760px){.two{grid-template-columns:1fr}}
+.tbl-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:480px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700}
+td.nm{font-weight:600}
+td.nm .note{display:block;font-weight:400;font-size:13px;color:var(--muted);margin-top:2px;max-width:46ch}
+td.ref{font-family:var(--f-mono);color:var(--muted);white-space:nowrap}
+td.v{font-family:var(--f-mono);font-size:19px;font-weight:600;white-space:nowrap}
+td.v small{font-size:12px;font-weight:400;margin-left:8px;color:var(--muted)}
+td.v small.up{color:var(--sun-soft)}td.v small.down{color:var(--ok)}
+.insights{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.insights li{display:grid;grid-template-columns:10px 1fr;gap:12px;align-items:start;color:var(--sand)}
+.insights li::before{content:"";width:10px;height:10px;margin-top:7px;border-radius:2px;background:var(--sun)}
+.insights li.good::before{background:var(--ok)}
+.tunes{display:grid;gap:12px}
+.tune{display:grid;grid-template-columns:190px 1fr 90px;gap:14px;align-items:center}
+@media (max-width:560px){.tune{grid-template-columns:1fr auto}.tune .spark{grid-column:1/-1;order:3}}
+.tune .tn{font-weight:700}
+.tune .tn span{display:block;font-weight:400;font-size:13px;color:var(--muted)}
+.tune .tn span.lock{color:var(--ok)}
+.spark{width:100%;max-width:360px;height:auto;display:block;justify-self:center}
+.tune .pick{font-family:var(--f-mono);font-size:20px;font-weight:600;text-align:right}
+.tune .pick span{display:block;font-family:var(--f-body);font-size:12px;font-weight:400;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.stat{display:grid;gap:2px}
+.stat b{font-family:var(--f-display);font-weight:400;font-size:28px;font-variant-numeric:tabular-nums}
+.stat span{color:var(--muted);font-size:13px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--dusk);border:1px solid var(--line);padding:10px 16px;border-radius:10px;font-size:14px;z-index:50;max-width:calc(100% - 32px)}
+@media (prefers-reduced-motion:reduce){.pill.wait .dot{animation:none}.bar i{transition:none}}
+</style>
+
+<canvas id="game" aria-label="Aim training arena"></canvas>
+
+<section class="screen" id="scr-connect">
+  <div class="console">
+    <div class="stack">
+      <div class="eyebrow">Controller Aim Tuner · Xbox, PlayStation, Nintendo and generic pads</div>
+      <a href="index.html" style="color:var(--sun-soft);font-weight:700;display:inline-flex;min-height:44px;align-items:center">All games</a>
+      <h1 id="c-title">Press any button on your controller</h1>
+      <p id="c-sub">Connect it by Bluetooth or USB first. Browsers only show a controller to a page after you press one of its buttons.</p>
+    </div>
+    <div class="pills">
+      <span class="pill wait" id="c-pill"><span class="dot"></span><span id="c-pill-text">Waiting for a controller</span></span>
+      <span class="pill" id="c-layout" hidden></span>
+      <span class="pill warn" id="c-clone" hidden>Third-party or clone</span>
+    </div>
+    <canvas class="viz" id="padviz" width="720" height="250" aria-hidden="true"></canvas>
+    <div class="alert" id="c-blocked" hidden>
+      <strong>This page can't read controllers here</strong>
+      <p id="c-blocked-text">Your browser blocked controller access for this view. Open the page directly in Microsoft Edge or Google Chrome.</p>
+    </div>
+    <div class="alert info" id="c-custom" hidden>
+      <strong>Your controller uses its own button layout</strong>
+      <p>Older, adapter and clone controllers often number their buttons differently. Set them up once so the training reads them correctly. It takes about 30 seconds.</p>
+      <div class="row"><button class="btn" id="c-setup" data-nav>Set up buttons</button></div>
+    </div>
+    <div class="alert info" id="c-onestick" hidden>
+      <strong>Only one stick found</strong>
+      <p>Training needs two sticks: one to move and one to aim. If your controller has an ANALOG or MODE button, press it, then press any button again.</p>
+    </div>
+    <div class="stack" id="c-setup-area" hidden>
+      <div class="stack">
+        <h3>1 · Pick your game</h3>
+        <div class="games" id="c-games"></div>
+      </div>
+      <div class="stack">
+        <h3>2 · Training</h3>
+        <p class="small">Up to 5 minutes. Each sensitivity and scope adjusts as you play, and training ends the moment every setting is found.</p>
+      </div>
+      <div class="row">
+        <button class="btn" id="c-start" data-nav data-nav-default><span data-g="confirm"></span> Check my controller</button>
+        <div class="hint"><span class="k"><span data-g="nav"></span> move</span><span class="k"><span data-g="confirm"></span> select</span><span class="k">Click the page once to turn on sound</span></div>
+      </div>
+      <div class="row">
+        <button class="link" id="c-remap" data-nav>Buttons not working right? Set them up</button>
+        <button class="link" id="c-last" data-nav hidden>See your last result</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="scr-map" hidden>
+  <div class="console">
+    <div class="eyebrow" id="w-eyebrow">Button setup</div>
+    <div class="calib-grid">
+      <div class="calib-copy">
+        <div class="wz-big" id="w-text">Let go of everything for a second</div>
+        <p id="w-sub">The page is learning what your controller looks like at rest.</p>
+        <div class="bar"><i id="w-bar"></i></div>
+        <p class="small" id="w-note">&nbsp;</p>
+      </div>
+      <canvas class="viz" id="wzviz" width="600" height="300" aria-hidden="true"></canvas>
+    </div>
+    <ol class="wz-list" id="w-list"></ol>
+    <div class="row">
+      <button class="btn ghost" id="w-skip">Skip this one</button>
+      <button class="btn ghost" id="w-restart">Start over</button>
+      <button class="btn ghost" id="w-cancel">Cancel</button>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="scr-calib" hidden>
+  <div class="console">
+    <div class="eyebrow" id="k-eyebrow">Controller check · step 1 of 5</div>
+    <div class="calib-grid">
+      <div class="calib-copy">
+        <h2 id="k-title">Hands off the sticks</h2>
+        <p id="k-desc"></p>
+        <div class="bar" id="k-barwrap"><i id="k-bar"></i></div>
+        <p class="small" id="k-note">&nbsp;</p>
+        <ol class="steps" id="k-steps">
+          <li>Hands off</li><li>Left stick</li><li>Right stick</li><li>Flick</li><li>Triggers</li>
+        </ol>
+      </div>
+      <canvas class="viz" id="calviz" width="600" height="320" aria-hidden="true"></canvas>
+    </div>
+    <div class="stack" id="k-ready" hidden>
+      <div class="health" id="k-health"></div>
+      <p class="small">Next comes the training. Each short round tunes one setting: looking around, red dot, then the 2x, 3x, 4x, 6x and 8x scopes. After every two rounds that setting moves toward what worked best for you, in smaller steps each time, until it locks in. Training takes up to 5 minutes and ends the moment every setting is found. Just play normally and try to win every round.</p>
+      <div class="hint">
+        <span class="k"><span data-g="shoot"></span> shoot</span>
+        <span class="k"><span data-g="aim"></span> aim / scope</span>
+        <span class="k"><span data-g="reload"></span> reload</span>
+        <span class="k"><span class="gb wide">Left stick</span> move</span>
+        <span class="k"><span class="gb wide">Right stick</span> look</span>
+        <span class="k"><span data-g="pause"></span> pause</span>
+      </div>
+      <div class="row"><button class="btn" id="k-go" data-nav data-nav-default><span data-g="confirm"></span> Start training</button></div>
+    </div>
+    <div class="hint" id="k-skiphint"><span class="k"><span data-g="skip"></span> skip this step</span><button class="link" id="k-skipbtn">Skip this step</button></div>
+  </div>
+</section>
+
+<section class="screen" id="scr-pause" hidden>
+  <div class="console narrow">
+    <div class="stack">
+      <h2>Paused</h2>
+      <p id="p-msg">Take a breather. The round timer is stopped.</p>
+    </div>
+    <div class="stack">
+      <button class="btn" id="p-resume" data-nav data-nav-default><span data-g="pause"></span> Resume</button>
+      <button class="btn ghost" id="p-end" data-nav><span data-g="skip"></span> End now and see results</button>
+      <button class="btn ghost" id="p-quit" data-nav>Quit to start</button>
+    </div>
+  </div>
+</section>
+
+<section class="screen results" id="scr-results" hidden>
+  <div class="sheet" id="r-sheet"></div>
+</section>
+
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const lerp = (a, b, t) => a + (b - a) * t;
+const rand = (a, b) => a + Math.random() * (b - a);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const geo = (...a) => Math.exp(a.reduce((s, v) => s + Math.log(v), 0) / a.length);
+const DEG = Math.PI / 180, TAU = Math.PI * 2;
+const wrapA = a => { while (a > Math.PI) a -= TAU; while (a < -Math.PI) a += TAU; return a; };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const mmss = s => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+const LAST_KEY = 'aim-tuner-last-result', MAP_KEY = 'aim-tuner-map:', GAME_KEY = 'aim-tuner-game';
+const app = { screen: 'connect', mode: 'full', game: store.get(GAME_KEY) || 'farlight' };
+
+let toastT = 0;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; toastT = 2.4; }
+
+/* ---------------- Controller identity ---------------- */
+const SONY = { '0268': 'PS3 DualShock 3', '05c4': 'PS4 DualShock 4', '09cc': 'PS4 DualShock 4', '0ba0': 'PS4 DualShock 4 (wireless adapter)', '0ce6': 'PS5 DualSense', '0df2': 'PS5 DualSense Edge' };
+const NINTENDO = { '2009': 'Switch Pro Controller', '2006': 'Joy-Con (L)', '2007': 'Joy-Con (R)', '200e': 'Joy-Con pair', '2017': 'SNES controller', '2069': 'Switch 2 Pro Controller' };
+const MAKERS = { '2dc8': '8BitDo', '046d': 'Logitech', '20d6': 'PowerA', '0e6f': 'PDP', '0f0d': 'Hori', '1532': 'Razer', '044f': 'Thrustmaster', '3537': 'GameSir', '0738': 'Mad Catz', '1038': 'SteelSeries', '24c6': 'PowerA', '146b': 'Nacon', '2f24': 'Flydigi' };
+function parseIds(id) {
+  const m = id.match(/Vendor:\s*([0-9a-f]{4}).*?Product:\s*([0-9a-f]{4})/i) || id.match(/^([0-9a-f]{1,4})-([0-9a-f]{1,4})-/i);
+  return m ? { v: m[1].toLowerCase().padStart(4, '0'), p: m[2].toLowerCase().padStart(4, '0') } : { v: '', p: '' };
+}
+function identify(id, mapping) {
+  const { v, p } = parseIds(id), low = id.toLowerCase();
+  let family = 'generic', model = 'Generic controller';
+  if (v === '045e' || /xbox|xinput/.test(low)) {
+    family = 'xbox';
+    model = ['0b12', '0b13', '0b20', '0b21', '0b22'].includes(p) ? 'Xbox Series X|S Controller'
+      : ['02d1', '02dd', '02e0', '02ea', '02fd', '0b00', '0b05'].includes(p) ? 'Xbox One Controller'
+      : /xinput/.test(low) ? 'Xbox / XInput controller' : 'Xbox controller';
+  } else if (v === '054c') { family = 'ps'; model = SONY[p] || 'PlayStation controller'; }
+  else if (v === '057e') { family = 'nintendo'; model = NINTENDO[p] || 'Nintendo controller'; }
+  else if (v === '0810' || v === '0e8f' || /twin usb|ps2|playstation\s*2/.test(low)) { family = 'ps'; model = 'PS2 controller (USB adapter)'; }
+  else if (/dualsense|dualshock|playstation|ps3|ps4|ps5|wireless controller/.test(low)) { family = 'ps'; model = 'PlayStation-style controller'; }
+  else if (/pro controller|switch|joy-?con/.test(low)) { family = 'nintendo'; model = 'Switch-style controller'; }
+  else if (MAKERS[v]) { model = MAKERS[v] + ' controller'; family = mapping === 'standard' ? 'xbox' : 'generic'; }
+  else if (v === '0079' || v === '2563' || v === '11ff' || v === '0583' || /usb gamepad|usb joystick|generic|dragonrise|shanwan/.test(low)) model = 'Generic USB or clone controller';
+  const brand = family === 'xbox' ? '045e' : family === 'ps' ? '054c' : family === 'nintendo' ? '057e' : '';
+  const clone = !!(v && brand && v !== brand && !MAKERS[v] && !/PS2/.test(model));
+  return { family, model, v, p, clone, standard: mapping === 'standard' };
+}
+
+/* ---------------- Controller input ---------------- */
+const STD_MAP = {
+  axes: { lx: { i: 0, inv: false }, ly: { i: 1, inv: false }, rx: { i: 2, inv: false }, ry: { i: 3, inv: false } },
+  btn: { confirm: { t: 'b', i: 0 }, back: { t: 'b', i: 1 }, reload: { t: 'b', i: 2 }, skip: { t: 'b', i: 3 }, aim: { t: 'b', i: 6 }, shoot: { t: 'b', i: 7 },
+    mute: { t: 'b', i: 8 }, pause: { t: 'b', i: 9 }, up: { t: 'b', i: 12 }, down: { t: 'b', i: 13 }, left: { t: 'b', i: 14 }, right: { t: 'b', i: 15 } }
+};
+const ACTIONS = Object.keys(STD_MAP.btn);
+const pad = { blocked: '', idx: -1, id: '', mapping: '', connected: false, age: 0, gp: null, info: null, map: STD_MAP, custom: false, nAxes: 0,
+  lx: 0, ly: 0, rx: 0, ry: 0, lt: 0, rt: 0, act: {}, pact: {} };
+function currentGp() {
+  if (!navigator.getGamepads) { pad.blocked = 'unsupported'; return null; }
+  let list;
+  try { list = navigator.getGamepads() || []; } catch (e) { pad.blocked = 'policy'; return null; }
+  if (pad.idx >= 0 && list[pad.idx] && list[pad.idx].connected) return list[pad.idx];
+  let gp = null;
+  for (const g of list) { if (g && g.connected) { if (!gp) gp = g; if (g.mapping === 'standard' && g.axes.length >= 4) { gp = g; break; } } }
+  return gp;
+}
+function srcVal(gp, s) {
+  if (!s) return 0;
+  if (s.t === 'b') { const b = gp.buttons[s.i]; if (!b) return 0; return b.value > 0 ? b.value : (b.pressed ? 1 : 0); }
+  const v = gp.axes[s.i]; if (v === undefined) return 0;
+  return clamp((v - s.rest) / (s.full - s.rest), 0, 1);
+}
+function onNewPad(gp) {
+  pad.id = gp.id; pad.idx = gp.index; pad.mapping = gp.mapping; pad.nAxes = gp.axes.length;
+  pad.info = identify(gp.id, gp.mapping);
+  const saved = store.get(MAP_KEY + gp.id);
+  pad.custom = !!saved; pad.map = saved || STD_MAP;
+  refreshGlyphs(); connState = '';
+}
+function readPad(dt) {
+  pad.pact = Object.assign({}, pad.act);
+  const gp = currentGp();
+  if (!gp) {
+    pad.connected = false; pad.age = 0; pad.idx = -1; pad.gp = null;
+    pad.lx = pad.ly = pad.rx = pad.ry = pad.lt = pad.rt = 0; for (const k of ACTIONS) pad.act[k] = false; return;
+  }
+  if (gp.id !== pad.id || gp.index !== pad.idx || !pad.info) onNewPad(gp);
+  pad.connected = true; pad.age += dt; pad.gp = gp;
+  const ax = gp.axes, m = pad.map;
+  const axv = a => a && ax[a.i] !== undefined ? ax[a.i] * (a.inv ? -1 : 1) : 0;
+  pad.lx = axv(m.axes.lx); pad.ly = axv(m.axes.ly); pad.rx = axv(m.axes.rx); pad.ry = axv(m.axes.ry);
+  for (const k of ACTIONS) { const v = srcVal(gp, m.btn[k]); pad.act[k] = v > 0.5; if (k === 'aim') pad.lt = v; if (k === 'shoot') pad.rt = v; }
+}
+const pressed = k => pad.act[k] && !pad.pact[k];
+function processStick(x, y, dz, curve) {
+  const m = Math.hypot(x, y);
+  if (m <= dz) return [0, 0, 0];
+  const mm = clamp((m - dz) / (1 - dz - 0.02), 0, 1);
+  const o = Math.pow(mm, curve);
+  return [x / m * o, y / m * o, mm];
+}
+
+/* ---------------- Button names per controller family ---------------- */
+const GLY = {
+  xbox: { confirm: ['A', 'g-xa'], back: ['B', 'g-xb'], reload: ['X', 'g-xx'], skip: ['Y', 'g-xy'], aim: ['LT'], shoot: ['RT'], pause: ['Menu'], mute: ['View'], nav: ['D-pad'] },
+  ps: { confirm: ['✕', 'g-pc'], back: ['○', 'g-po'], reload: ['□', 'g-ps'], skip: ['△', 'g-pt'], aim: ['L2'], shoot: ['R2'], pause: ['Options'], mute: ['Create'], nav: ['D-pad'] },
+  nintendo: { confirm: ['B'], back: ['A'], reload: ['Y'], skip: ['X'], aim: ['ZL'], shoot: ['ZR'], pause: ['+'], mute: ['−'], nav: ['+ pad'] },
+  words: { confirm: ['Confirm'], back: ['Back'], reload: ['Reload'], skip: ['Skip'], aim: ['Aim'], shoot: ['Shoot'], pause: ['Pause'], mute: ['Mute'], nav: ['Stick'] }
+};
+function glyphSet() {
+  if (pad.custom || !pad.info || pad.info.family === 'generic') return GLY.words;
+  const s = Object.assign({}, GLY[pad.info.family]);
+  if (pad.info.family === 'ps') {
+    if (/PS4/.test(pad.info.model)) s.mute = ['Share'];
+    if (/PS3|PS2/.test(pad.info.model)) { s.mute = ['Select']; s.pause = ['Start']; }
+  }
+  return s;
+}
+const gl = k => (glyphSet()[k] || ['?'])[0];
+function refreshGlyphs() {
+  const s = glyphSet();
+  document.querySelectorAll('[data-g]').forEach(el => {
+    const [t, c] = s[el.dataset.g] || ['?'];
+    el.textContent = t; el.className = 'gb' + (t.length > 2 ? ' wide' : '') + (c ? ' ' + c : '');
+  });
+}
+
+/* ---------------- Sound ---------------- */
+let AC = null, NOISE = null, muted = false;
+function audio() {
+  if (!AC) {
+    try {
+      AC = new (window.AudioContext || window.webkitAudioContext)();
+      NOISE = AC.createBuffer(1, Math.floor(AC.sampleRate * 0.5), AC.sampleRate);
+      const d = NOISE.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    } catch (e) { AC = null; }
+  }
+  if (AC && AC.state === 'suspended') AC.resume().catch(() => {});
+}
+addEventListener('pointerdown', audio); addEventListener('keydown', audio);
+function sfx(kind) {
+  if (muted || !AC || AC.state !== 'running') return;
+  const t = AC.currentTime, out = AC.createGain(); out.connect(AC.destination);
+  if (kind === 'shot' || kind === 'snipe') {
+    const big = kind === 'snipe';
+    const s = AC.createBufferSource(); s.buffer = NOISE;
+    const f = AC.createBiquadFilter(); f.type = 'lowpass';
+    f.frequency.setValueAtTime(big ? 2600 : 3400, t); f.frequency.exponentialRampToValueAtTime(260, t + (big ? 0.35 : 0.11));
+    s.connect(f); f.connect(out);
+    out.gain.setValueAtTime(big ? 0.45 : 0.18, t); out.gain.exponentialRampToValueAtTime(0.001, t + (big ? 0.45 : 0.13));
+    s.start(t); s.stop(t + 0.5);
+    return;
+  }
+  const map = { hit: [1150, 0.05, 0.07, 'square'], head: [1700, 0.07, 0.09, 'square'], kill: [660, 0.2, 0.11, 'triangle'],
+    hurt: [120, 0.2, 0.22, 'sine'], reload: [420, 0.07, 0.06, 'triangle'], tick: [880, 0.05, 0.06, 'sine'], lock: [990, 0.25, 0.1, 'triangle'] };
+  const [fr, dur, v, type] = map[kind] || map.tick;
+  const o = AC.createOscillator(); o.type = type; o.frequency.setValueAtTime(fr, t);
+  if (kind === 'kill' || kind === 'lock') o.frequency.setValueAtTime(fr * 1.5, t + 0.08);
+  if (kind === 'hurt') o.frequency.exponentialRampToValueAtTime(45, t + dur);
+  o.connect(out); out.gain.setValueAtTime(v, t); out.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.start(t); o.stop(t + dur + 0.02);
+}
+
+/* ---------------- World + camera ---------------- */
+const cv = $('#game'), g = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1;
+function resize() { DPR = Math.min(window.devicePixelRatio || 1, 1.5); W = Math.floor(innerWidth * DPR); H = Math.floor(innerHeight * DPR); cv.width = W; cv.height = H; }
+addEventListener('resize', resize); resize();
+
+function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const R = mulberry(84);
+const ARENA = 38, EYE = 1.6, HIP_VFOV = 62 * DEG;
+const PILLARS = [];
+for (let i = 0; i < 22; i++) { const a = i / 22 * TAU + R() * 0.2, r = 46 + R() * 16; PILLARS.push({ x: Math.sin(a) * r, z: Math.cos(a) * r, h: 4 + R() * 9, w: 1.6 + R() * 2.2 }); }
+const SUN_B = 0.6;
+
+const cam = { x: 0, z: 0, yaw: 0, pitch: 0.02, f: 1, cy: 1, sy: 0, cp: 1, sp: 0 };
+function basis(vfov) { cam.cy = Math.cos(cam.yaw); cam.sy = Math.sin(cam.yaw); cam.cp = Math.cos(cam.pitch); cam.sp = Math.sin(cam.pitch); cam.f = (H / 2) / Math.tan(vfov / 2); }
+function toCam(x, y, z) {
+  const dx = x - cam.x, dy = y - EYE, dz = z - cam.z;
+  const X = dx * cam.cy - dz * cam.sy, Z = dx * cam.sy + dz * cam.cy;
+  return [X, dy * cam.cp - Z * cam.sp, dy * cam.sp + Z * cam.cp];
+}
+function enemyGeo(e) {
+  const [X, Y, Z] = toCam(e.x, e.y + 0.9, e.z);
+  if (Z < 0.4) return null;
+  const s = cam.f / Z;
+  return { sx: W / 2 + X / Z * cam.f, sy: H / 2 - Y / Z * cam.f, s, Z };
+}
+function pillarGeo(p) {
+  const [X, Y, Z] = toCam(p.x, p.h / 2, p.z);
+  if (Z < 0.5) return null;
+  const s = cam.f / Z, sx = W / 2 + X / Z * cam.f, sy = H / 2 - Y / Z * cam.f;
+  return { sx, hw: p.w / 2 * s, top: sy - p.h / 2 * s, bot: sy + p.h / 2 * s, Z };
+}
+function ridge(b, layer) {
+  return layer ? 0.035 + 0.02 * Math.sin(b * 3 + 1) + 0.014 * Math.sin(b * 7.3) + 0.008 * Math.sin(b * 17)
+               : 0.06 + 0.03 * Math.sin(b * 2 + 0.4) + 0.02 * Math.sin(b * 5.1 + 2) + 0.01 * Math.sin(b * 13);
+}
+function drawWorld() {
+  const f = cam.f, cx = W / 2, cy = H / 2;
+  const horizon = cy + Math.tan(cam.pitch) * f;
+  const hz = clamp(horizon, 0, H);
+  const sky = g.createLinearGradient(0, horizon - H * 1.1, 0, horizon);
+  sky.addColorStop(0, '#0f0b20'); sky.addColorStop(0.5, '#2a1c4c'); sky.addColorStop(0.82, '#7b3559'); sky.addColorStop(1, '#ff8a3d');
+  g.fillStyle = sky; g.fillRect(0, 0, W, hz + 1);
+  const rel = wrapA(SUN_B - cam.yaw);
+  if (Math.abs(rel) < 1.3) {
+    const sx = cx + Math.tan(rel) * f, sy = horizon - Math.tan(5 * DEG) * f, sr = Math.max(8, f * 0.07);
+    const gl2 = g.createRadialGradient(sx, sy, 0, sx, sy, sr * 5);
+    gl2.addColorStop(0, 'rgba(255,190,110,.55)'); gl2.addColorStop(1, 'rgba(255,138,61,0)');
+    g.fillStyle = gl2; g.fillRect(sx - sr * 5, sy - sr * 5, sr * 10, sr * 10);
+    g.fillStyle = '#ffd09a'; g.beginPath(); g.arc(sx, sy, sr, 0, TAU); g.fill();
+  }
+  const layers = [['#3a2350', 0], ['#24173a', 1]];
+  const stepPx = Math.max(6, Math.round(8 * DPR));
+  for (const [col, L] of layers) {
+    g.fillStyle = col; g.beginPath(); g.moveTo(0, horizon + 2);
+    for (let x = 0; x <= W + stepPx; x += stepPx) { const b = cam.yaw + Math.atan((x - cx) / f); g.lineTo(x, horizon - Math.tan(ridge(b, L)) * f); }
+    g.lineTo(W, horizon + 2); g.closePath(); g.fill();
+  }
+  if (horizon < H) {
+    const gr = g.createLinearGradient(0, hz, 0, H);
+    gr.addColorStop(0, '#3b2238'); gr.addColorStop(0.25, '#26172e'); gr.addColorStop(1, '#170f22');
+    g.fillStyle = gr; g.fillRect(0, hz, W, H - hz);
+  }
+  const step = 5, span = 65, gx0 = Math.round(cam.x / step) * step, gz0 = Math.round(cam.z / step) * step;
+  const paths = [new Path2D(), new Path2D(), new Path2D()];
+  const near = 0.2;
+  const seg = (x1, z1, x2, z2, k) => {
+    let a = toCam(x1, 0, z1), b = toCam(x2, 0, z2);
+    if (a[2] < near && b[2] < near) return;
+    if (a[2] < near) { const t = (near - a[2]) / (b[2] - a[2]); a = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, near]; }
+    else if (b[2] < near) { const t = (near - b[2]) / (a[2] - b[2]); b = [b[0] + (a[0] - b[0]) * t, b[1] + (a[1] - b[1]) * t, near]; }
+    if (k === undefined) { const d = Math.hypot((x1 + x2) / 2 - cam.x, (z1 + z2) / 2 - cam.z); k = d < 18 ? 0 : d < 38 ? 1 : 2; }
+    paths[k].moveTo(cx + a[0] / a[2] * f, cy - a[1] / a[2] * f); paths[k].lineTo(cx + b[0] / b[2] * f, cy - b[1] / b[2] * f);
+  };
+  for (let i = -span; i <= span; i += step) for (let j = -span; j < span; j += step) {
+    seg(gx0 + i, gz0 + j, gx0 + i, gz0 + j + step); seg(gx0 + j, gz0 + i, gx0 + j + step, gz0 + i);
+  }
+  g.lineWidth = Math.max(1, DPR);
+  const al = [0.28, 0.15, 0.06];
+  for (let k = 0; k < 3; k++) { g.strokeStyle = `rgba(255,170,110,${al[k]})`; g.stroke(paths[k]); }
+  const ring = new Path2D(); const tmp = paths[0]; paths[0] = ring;
+  for (let i = 0; i < 72; i++) { const a0 = i / 72 * TAU, a1 = (i + 1) / 72 * TAU; seg(Math.sin(a0) * ARENA, Math.cos(a0) * ARENA, Math.sin(a1) * ARENA, Math.cos(a1) * ARENA, 0); }
+  paths[0] = tmp;
+  g.strokeStyle = 'rgba(255,138,61,.55)'; g.lineWidth = 2 * DPR; g.stroke(ring);
+}
+function drawPillar(p, geo) {
+  const fog = clamp(1 - (geo.Z - 30) / 90, 0.35, 1);
+  g.globalAlpha = fog;
+  const gr = g.createLinearGradient(0, geo.top, 0, geo.bot);
+  gr.addColorStop(0, '#3a2c63'); gr.addColorStop(1, '#1b1431');
+  g.fillStyle = gr; g.fillRect(geo.sx - geo.hw, geo.top, geo.hw * 2, geo.bot - geo.top);
+  g.fillStyle = 'rgba(255,138,61,.8)'; g.fillRect(geo.sx - geo.hw, geo.top, geo.hw * 2, Math.max(1.5, geo.hw * 0.08));
+  g.fillStyle = 'rgba(255,183,102,.12)'; g.fillRect(geo.sx - geo.hw, geo.top, geo.hw * 0.35, geo.bot - geo.top);
+  g.globalAlpha = 1;
+}
+function rrect(x, y, w, h, r) { g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, h, r); else g.rect(x, y, w, h); }
+function drawEnemy(e, geo) {
+  const { sx, sy, s } = geo;
+  const a = e.alive ? 1 : clamp(e.die / 0.5, 0, 1);
+  if (a <= 0) return;
+  g.globalAlpha = a;
+  const y = sy + (e.alive ? 0 : (1 - a) * 0.5 * s);
+  if (e.base > 0.05) {
+    g.fillStyle = '#2a1f48'; g.fillRect(sx - 0.9 * s, sy + 0.9 * s, 1.8 * s, e.base * s);
+    g.fillStyle = 'rgba(255,138,61,.7)'; g.fillRect(sx - 0.9 * s, sy + 0.9 * s, 1.8 * s, Math.max(1, 0.06 * s));
+  }
+  const flash = e.flash > 0, lw = Math.max(1, 0.045 * s);
+  g.fillStyle = flash ? '#fff' : '#2b1b38';
+  g.fillRect(sx - 0.24 * s, y + 0.12 * s, 0.17 * s, 0.78 * s);
+  g.fillRect(sx + 0.07 * s, y + 0.12 * s, 0.17 * s, 0.78 * s);
+  rrect(sx - 0.31 * s, y - 0.58 * s, 0.62 * s, 0.78 * s, 0.12 * s);
+  g.fillStyle = flash ? '#fff' : '#3d2546'; g.fill();
+  g.strokeStyle = '#ff5170'; g.lineWidth = lw; g.stroke();
+  g.fillStyle = flash ? '#fff' : 'rgba(255,138,61,.85)'; g.fillRect(sx - 0.2 * s, y - 0.38 * s, 0.4 * s, 0.07 * s);
+  g.fillStyle = '#1a1226'; g.fillRect(sx + 0.18 * s, y - 0.25 * s, 0.5 * s, 0.1 * s);
+  g.beginPath(); g.arc(sx, y - 0.72 * s, 0.15 * s, 0, TAU);
+  g.fillStyle = flash ? '#fff' : '#2d1c38'; g.fill(); g.strokeStyle = '#ff5170'; g.lineWidth = lw; g.stroke();
+  g.fillStyle = '#ffb766'; g.fillRect(sx - 0.1 * s, y - 0.75 * s, 0.2 * s, 0.05 * s);
+  if (e.muzzle > 0) {
+    const mx = sx + 0.7 * s, my = y - 0.2 * s, r = Math.max(4, 0.2 * s);
+    g.fillStyle = 'rgba(255,210,120,.95)'; g.beginPath();
+    for (let i = 0; i < 10; i++) { const ang = i / 10 * TAU, rr = i % 2 ? r * 0.4 : r; g.lineTo(mx + Math.cos(ang) * rr, my + Math.sin(ang) * rr); }
+    g.fill();
+  }
+  if (e.alive && e.hp < e.maxHp) {
+    const bw = 0.8 * s, bh = Math.max(3, 0.06 * s), bx = sx - bw / 2, by = y - 1.0 * s;
+    g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(bx, by, bw, bh);
+    g.fillStyle = '#ff5170'; g.fillRect(bx, by, bw * clamp(e.hp / e.maxHp, 0, 1), bh);
+  }
+  g.globalAlpha = 1;
+}
+
+/* ---------------- Weapons, scopes and drills ---------------- */
+// key = the sensitivity being tuned while aiming with this weapon; ADS speed is (that sensitivity) / zoom
+const WEAPONS = {
+  ar:   { name: 'Assault Rifle',  auto: true,  interval: 0.1,   dmg: 18, head: 2,   mag: 30, reload: 1.9, kickV: 0.5,  kickH: 0.22, spreadHip: 1.1, spreadAds: 0.12, zoom: 1.3,  ads: 'Red dot',      key: 'ads', dot: true },
+  ar2:  { name: 'Assault Rifle',  auto: true,  interval: 0.1,   dmg: 18, head: 2,   mag: 40, reload: 1.9, kickV: 0.85, kickH: 0.3,  spreadHip: 1.1, spreadAds: 0.12, zoom: 1.3,  ads: 'Red dot',      key: 'ads', dot: true },
+  smg:  { name: 'SMG',            auto: true,  interval: 0.066, dmg: 13, head: 1.8, mag: 35, reload: 1.6, kickV: 0.3,  kickH: 0.38, spreadHip: 1.5, spreadAds: 0.35, zoom: 1.15, ads: 'Shoulder aim', key: 'ads' },
+  ar2x: { name: 'Assault Rifle',  auto: true,  interval: 0.1,   dmg: 18, head: 2,   mag: 30, reload: 1.9, kickV: 0.45, kickH: 0.18, spreadHip: 1.1, spreadAds: 0.08, zoom: 2,    ads: '2x scope',     key: '2x', scope: true },
+  ar3x: { name: 'Assault Rifle',  auto: true,  interval: 0.1,   dmg: 18, head: 2,   mag: 30, reload: 1.9, kickV: 0.4,  kickH: 0.16, spreadHip: 1.1, spreadAds: 0.06, zoom: 3,    ads: '3x scope',     key: '3x', scope: true },
+  dmr4: { name: 'Marksman Rifle', auto: false, interval: 0.22,  dmg: 38, head: 2.2, mag: 15, reload: 2.2, kickV: 1.0,  kickH: 0.25, spreadHip: 3,   spreadAds: 0,    zoom: 4,    ads: '4x scope',     key: '4x', scope: true },
+  sn6:  { name: 'Sniper Rifle',   auto: false, interval: 1.05,  dmg: 70, head: 3,   mag: 5,  reload: 2.4, kickV: 2.0,  kickH: 0.4,  spreadHip: 5,   spreadAds: 0,    zoom: 6,    ads: '6x scope',     key: '6x', scope: true, big: true },
+  sn8:  { name: 'Sniper Rifle',   auto: false, interval: 1.05,  dmg: 70, head: 3,   mag: 5,  reload: 2.4, kickV: 2.0,  kickH: 0.4,  spreadHip: 5,   spreadAds: 0,    zoom: 8,    ads: '8x scope',     key: '8x', scope: true, big: true }
+};
+const CATS = {
+  flick:  { name: 'Flick Shots',    weapon: 'ar',   blurb: 'Enemies pop up around you. Snap onto them and drop them before they shoot back.' },
+  cqb:    { name: 'Close Quarters', weapon: 'smg',  blurb: 'Enemies rush you from every side. Turn fast and keep firing.' },
+  track:  { name: 'Tracking',       weapon: 'smg',  blurb: 'One enemy strafes and jumps. Keep your crosshair glued to them.' },
+  recoil: { name: 'Spray Control',  weapon: 'ar2',  blurb: 'Heavy recoil. Hold shoot and pull the right stick down to keep the spray on target.' },
+  mid2:   { name: '2x Scope',       weapon: 'ar2x', blurb: 'Hold aim to look through the 2x scope. Mid-range enemies strafe around you.' },
+  mid3:   { name: '3x Scope',       weapon: 'ar3x', blurb: 'Hold aim to look through the 3x scope. Enemies are a little further out.' },
+  long4:  { name: '4x Scope',       weapon: 'dmr4', blurb: 'Marksman rifle with a 4x scope. Long range, one shot per pull.' },
+  long6:  { name: '6x Scope',       weapon: 'sn6',  blurb: 'Sniper with a 6x scope. Headshots kill in one hit.' },
+  long8:  { name: '8x Scope',       weapon: 'sn8',  blurb: 'Sniper with an 8x scope. Small, far targets. Make every shot count.' }
+};
+const SCOPE_CATS = ['mid2', 'mid3', 'long4', 'long6', 'long8'];
+const SCOPE_SPAWN = {
+  mid2:  { d: [35, 60],   hp: 120, v: [1.5, 3.5], first: 2.4, interval: 1.0, dmg: 7,  acc: 0.4 },
+  mid3:  { d: [45, 75],   hp: 120, v: [1.5, 3.2], first: 2.6, interval: 1.1, dmg: 7,  acc: 0.38 },
+  long4: { d: [60, 100],  hp: 100, v: [1, 2.5],   first: 2.8, interval: 1.2, dmg: 9,  acc: 0.35 },
+  long6: { d: [90, 140],  hp: 140, v: [1, 2.2],   first: 3,   interval: 1.4, dmg: 10, acc: 0.33 },
+  long8: { d: [110, 170], hp: 140, v: [0.8, 2],   first: 3.2, interval: 1.5, dmg: 10, acc: 0.3 }
+};
+const BASE_RATE = 230 * DEG, CURVE = 1.6, INTRO = 1.8;
+
+/* ---------------- Auto-tuner ---------------- */
+// Each setting is tried a step above and a step below its current value. The better of the pair (score plus stick behaviour)
+// pulls the value toward it, the step shrinks, and the setting locks in once the steps are small or it stops moving.
+const PARAMS = [
+  { k: 'hip', name: 'Look (no scope)', drills: ['flick', 'cqb'] },
+  { k: 'ads', name: 'Red dot / shoulder aim', drills: ['track', 'recoil'] },
+  { k: '2x', name: '2x scope', drills: ['mid2'] },
+  { k: '4x', name: '4x scope', drills: ['long4'] },
+  { k: '8x', name: '8x scope', drills: ['long8'] },
+  { k: '3x', name: '3x scope', drills: ['mid3'], from: ['2x', '4x'] },
+  { k: '6x', name: '6x scope', drills: ['long6'], from: ['4x', '8x'] }
+];
+const PARAM_ORDER = ['hip', 'ads', '2x', '3x', '4x', '6x', '8x'];
+let TN = null;
+function newTuner() {
+  const maxP = { hip: 3, ads: 3, '2x': 2, '3x': 1, '4x': 2, '6x': 1, '8x': 2 };
+  // cap counts everything on the clock: warm-up, round intros and rounds
+  return { dur: window.__tunerFast || 8, warm: window.__tunerFast || 10, cap: window.__tunerCap || 300, clock: 0, elapsed: 0, rr: 0,
+    ps: PARAMS.map(p => ({ k: p.k, name: p.name, drills: p.drills, from: p.from || null, m: 1, step: 0.2, pairs: 0, maxPairs: maxP[p.k], extra: 0,
+      locked: false, active: !p.from, pend: null, di: 0, hist: [1], tries: 0, lastD: 0 })) };
+}
+const tp = k => TN.ps.find(p => p.k === k);
+function tunedM(k) {
+  if (G.trial && G.trial.param === k) return G.trial.mult;
+  const p = TN && tp(k); return p ? p.m : 1;
+}
+function activateLate(force) {
+  for (const p of TN.ps) {
+    if (p.active || !p.from) continue;
+    const [a, b] = p.from.map(tp);
+    if (force || ((a.pairs >= 1 || a.locked) && (b.pairs >= 1 || b.locked))) { p.active = true; p.m = geo(a.m, b.m); p.hist = [p.m]; }
+  }
+}
+function pickTrial() {
+  if (TN.clock + TN.dur + INTRO > TN.cap) return null;
+  activateLate(false);
+  if (!TN.ps.some(p => p.active && !p.locked)) activateLate(true);
+  let p = null;
+  for (let i = 0; i < TN.ps.length; i++) {
+    const q = TN.ps[(TN.rr + i) % TN.ps.length];
+    if (q.active && !q.locked) { p = q; TN.rr = (TN.rr + i + 1) % TN.ps.length; break; }
+  }
+  if (!p) return null;
+  if (!p.pend) p.pend = { plus: null, minus: null };
+  const sign = p.pend.plus ? -1 : 1;
+  return { param: p.k, sign, mult: p.m * Math.exp(sign * p.step), cat: p.drills[p.di % p.drills.length], p };
+}
+function remainingTrials() {
+  let n = 0;
+  for (const p of TN.ps) if (!p.locked) n += (p.maxPairs - p.pairs) * 2 - (p.pend && p.pend.plus ? 1 : 0);
+  return Math.max(0, n);
+}
+function trialScore(b) {
+  const t = Math.max(1, b.playT), scoped = SCOPE_CATS.includes(b.cat);
+  const shots = scoped ? b.scopeShots : b.shots, hits = scoped ? b.scopeHits : b.hits, acc = shots ? hits / shots : 0;
+  return (b.dmg / t) * (0.5 + 0.5 * acc) - (b.dmgTaken / t) * 0.15;
+}
+function behaviour(param, b) {
+  const satR = b.turnT > 0.8 ? b.satT / b.turnT : 0.3;
+  const n = b.engs.length, overR = n ? b.engs.filter(e => e.overs > 0).length / n : 0.3;
+  const lag = b.lagN > 15 ? b.lagAcc / b.lagN : 0;
+  const micro = b.microT > 1.5 ? b.microRev / b.microT : 0;
+  if (param === 'hip') return clamp(1.4 * (satR - 0.3) - 1.2 * (overR - 0.3), -1, 1);
+  if (param === 'ads') return b.cat === 'track' ? clamp(0.35 * lag - 0.1 * Math.max(0, micro - 3), -1, 1) : 0;
+  return clamp(1.0 * (satR - 0.2) - 1.2 * (overR - 0.3) - 0.06 * Math.max(0, micro - 3), -1, 1);
+}
+function finishTrial(block) {
+  const tr = G.trial; if (!tr) return;
+  const p = tr.p;
+  const rec = { S: trialScore(block), b: behaviour(p.k, block), shots: block.shots, engs: block.engs.length };
+  p.tries++;
+  if (tr.sign > 0) p.pend.plus = rec; else p.pend.minus = rec;
+  if (!(p.pend.plus && p.pend.minus)) return;
+  const a = p.pend.plus, b = p.pend.minus;
+  const valid = a.shots + b.shots >= 6 || a.engs + b.engs >= 2;
+  const gsc = valid ? clamp((a.S - b.S) / (Math.abs(a.S) + Math.abs(b.S) + 1e-3) * 2, -1, 1) : 0;
+  const d = clamp((valid ? 0.6 : 0) * gsc + (valid ? 0.4 : 0.5) * (a.b + b.b) / 2, -1, 1);
+  const old = p.m;
+  p.m = clamp(p.m * Math.exp(d * p.step), 0.55, 1.8);
+  p.step *= 0.65; p.pairs++; p.pend = null; p.di++; p.hist.push(p.m); p.lastD = d;
+  if (Math.abs(d) < 0.15) p.locked = true; // the pair barely moved it, so this value is the one
+  else if (p.pairs >= p.maxPairs) {
+    const slot = TN.dur + INTRO, spare = TN.cap - TN.clock - remainingTrials() * slot;
+    if (Math.abs(d) > 0.55 && p.extra < 1 && spare > 2 * slot) { p.extra++; p.maxPairs++; }
+    else p.locked = true;
+  }
+  const pct = Math.round(p.m * 100);
+  const verb = p.m > old * 1.005 ? 'raised to' : p.m < old * 0.995 ? 'lowered to' : 'stays at';
+  G.banner = { text: p.locked ? `${p.name} locked in at ${pct}%` : `${p.name} ${verb} ${pct}%`, t: 2.8, locked: p.locked };
+  sfx(p.locked ? 'lock' : 'tick');
+}
+
+/* ---------------- Game state ---------------- */
+const G = { cur: null, blocks: [], enemies: [], fx: [], tracers: [], feed: [], dmgArcs: [], trial: null, round: 0 };
+function newBlock(s) {
+  return { cat: s.cat, mult: s.mult || 1, param: s.param || '', sign: s.sign || 0, warm: !!s.warm, dur: s.dur, playT: 0, done: false,
+    shots: 0, hits: 0, heads: 0, dmg: 0, kills: 0, misses: 0, dmgTaken: 0, deaths: 0, engs: [],
+    turnT: 0, satT: 0, aliveT: 0, onT: 0, fireT: 0, fireOnT: 0, lagAcc: 0, lagN: 0, microRev: 0, microT: 0,
+    sprayKick: 0, sprayStick: 0, sprayShots: 0, sprayHits: 0, vErrAcc: 0, vErrN: 0, scopeShots: 0, scopeHits: 0 };
+}
+function startGame() {
+  TN = newTuner();
+  Object.assign(G, { cur: null, blocks: [], enemies: [], fx: [], tracers: [], feed: [], dmgArcs: [], trial: null, round: 0, banner: null,
+    hp: 100, lastHurt: -9, downT: 0, clock: 0, ads: 0, ammo: 0, reloadT: 0, fireCD: 0, spray: 0, prevTrig: false,
+    kick: 0, muzzleT: 0, hitT: 0, hitHead: false, killT: 0, kills: 0, score: 0, streak: 0, intro: 0, spawnCD: 0, microSign: 0, paused: false });
+  G.cal = calSummary(CAL);
+  G.dzL = Math.max(0.04, G.cal.L.dz / 100); G.dzR = Math.max(0.03, G.cal.R.dz / 100);
+  G.padId = pad.id; G.padInfo = pad.info;
+  cam.x = 0; cam.z = 0; cam.yaw = 0; cam.pitch = 0;
+  beginBlock(newBlock({ cat: 'flick', warm: true, dur: TN.warm }));
+  show('game');
+}
+function beginBlock(b) {
+  G.cur = b; G.blocks.push(b);
+  G.intro = INTRO;
+  for (const e of G.enemies) if (e.alive) { e.alive = false; e.die = 0.4; }
+  G.weapon = WEAPONS[CATS[b.cat].weapon];
+  G.ammo = G.weapon.mag; G.reloadT = 0; G.spray = 0; G.ads = 0; G.spawnCD = 0.3;
+}
+function nextBlock() {
+  const prev = G.cur;
+  prev.done = true;
+  if (!prev.warm) { TN.elapsed += prev.playT; finishTrial(prev); }
+  const tr = pickTrial();
+  if (!tr) { G.trial = null; finish(); return; }
+  G.trial = tr; G.round++;
+  beginBlock(newBlock({ cat: tr.cat, mult: tr.mult, param: tr.param, sign: tr.sign, dur: TN.dur }));
+  sfx('tick');
+}
+function timeLeft() {
+  const cur = Math.max(0, G.cur.dur - G.cur.playT) + Math.max(0, G.intro);
+  const more = remainingTrials() - (G.cur.warm ? 0 : 1);
+  return Math.min(cur + Math.max(0, more) * (TN.dur + INTRO), Math.max(cur, TN.cap - TN.clock));
+}
+
+/* ---------------- Enemies ---------------- */
+function spawnEnemy(cat) {
+  const e = { alive: true, die: 0, t: 0, flash: 0, muzzle: 0, y: 0, base: 0, vy: 0, kind: 'stand', v: 1, dir: 1, turn: 0, tmin: 0.4, tmax: 1.3,
+    jumpy: false, prevB: null, eng: { d0: 0, overs: 0, side: 0, sat: 0, done: false } };
+  const placeAt = (off, d) => { const b = cam.yaw + off; e.x = cam.x + Math.sin(b) * d; e.z = cam.z + Math.cos(b) * d; e.dist = d; };
+  const side = () => Math.random() < 0.5 ? -1 : 1;
+  if (cat === 'flick') {
+    placeAt(side() * rand(18, 105) * DEG, rand(14, 32));
+    e.base = e.y = Math.random() < 0.3 ? pick([2, 3.5, 5]) : 0;
+    Object.assign(e, { hp: 54, maxHp: 54, first: rand(1.3, 1.7), interval: 0.75, dmg: 7, acc: 0.55, life: 4.2, kind: 'stand', v: rand(0.6, 1.2) });
+  } else if (cat === 'track') {
+    placeAt(side() * rand(0, 35) * DEG, rand(12, 22));
+    Object.assign(e, { hp: 240, maxHp: 240, first: 2, interval: 0.6, dmg: 5, acc: 0.4, kind: 'strafe', v: rand(3.2, 6.2), dir: side(), turn: rand(0.4, 1.2), tmin: 0.35, tmax: 1.3, jumpy: true });
+  } else if (cat === 'recoil') {
+    placeAt(side() * rand(0, 28) * DEG, rand(18, 28));
+    Object.assign(e, { hp: 160, maxHp: 160, first: 2.2, interval: 0.8, dmg: 6, acc: 0.45, kind: 'strafe', v: rand(0.6, 1.4), dir: side(), turn: rand(1, 2.5), tmin: 1, tmax: 2.6 });
+  } else if (SCOPE_SPAWN[cat]) {
+    const c = SCOPE_SPAWN[cat];
+    placeAt(side() * rand(0, 45) * DEG, rand(c.d[0], c.d[1]));
+    Object.assign(e, { hp: c.hp, maxHp: c.hp, first: c.first, interval: c.interval, dmg: c.dmg, acc: c.acc, kind: 'strafe', v: rand(c.v[0], c.v[1]), dir: side(), turn: rand(1, 2.5), tmin: 0.9, tmax: 2.6 });
+  } else {
+    const off = rand(-180, 180) * DEG, d = rand(7, 12);
+    placeAt(off, d);
+    Object.assign(e, { hp: 85, maxHp: 85, first: rand(0.8, 1.1), interval: 0.5, dmg: 6, acc: 0.5, kind: 'circle', ang: cam.yaw + off, r: d, rT: rand(5, 9), w: side() * rand(0.5, 1.0), turn: rand(0.8, 2) });
+  }
+  e.nextShot = e.first;
+  const [X, , Z] = toCam(e.x, e.y + 1.1, e.z);
+  e.eng.d0 = Math.abs(Math.atan2(X, Z));
+  G.enemies.push(e);
+}
+function spawner(dt) {
+  const cat = G.cur.cat;
+  let alive = 0; for (const e of G.enemies) if (e.alive) alive++;
+  const want = { flick: 1, track: 1, recoil: 2, cqb: 3 }[cat] || 2;
+  G.spawnCD -= dt;
+  if (alive < want && G.spawnCD <= 0) {
+    spawnEnemy(cat);
+    if (cat === 'flick' && alive === 0 && Math.random() < 0.25) spawnEnemy(cat);
+    G.spawnCD = cat === 'flick' ? rand(0.25, 0.5) : cat === 'cqb' ? 0.5 : 0.8;
+  }
+}
+function updateEnemies(dt, inPlay) {
+  for (const e of G.enemies) {
+    if (!e.alive) { e.die -= dt; continue; }
+    e.t += dt; e.flash = Math.max(0, e.flash - dt); e.muzzle = Math.max(0, e.muzzle - dt);
+    const dx = e.x - cam.x, dz = e.z - cam.z, d = Math.hypot(dx, dz) || 1, ux = dx / d, uz = dz / d, px = uz, pz = -ux;
+    if (e.kind === 'strafe') {
+      e.turn -= dt;
+      if (e.turn <= 0) { e.dir = Math.random() < 0.12 ? 0 : (Math.random() < 0.5 ? -1 : 1); e.turn = rand(e.tmin, e.tmax); }
+      const v = e.v * e.dir, pull = (e.dist - d) * 0.6;
+      e.x += (px * v + ux * pull) * dt; e.z += (pz * v + uz * pull) * dt;
+      if (e.jumpy && e.y <= e.base && Math.random() < dt * 0.25) e.vy = 4.4;
+    } else if (e.kind === 'circle') {
+      e.turn -= dt;
+      if (e.turn <= 0) { e.w = -e.w * rand(0.85, 1.2); e.turn = rand(0.8, 2); }
+      e.ang += e.w * dt; e.r = lerp(e.r, e.rT, Math.min(1, dt * 0.6));
+      e.x = cam.x + Math.sin(e.ang) * e.r; e.z = cam.z + Math.cos(e.ang) * e.r;
+    } else {
+      const s = Math.sin(e.t * e.v * 2) * 0.8;
+      e.x += px * s * dt; e.z += pz * s * dt;
+    }
+    if (e.vy !== 0 || e.y > e.base) { e.vy -= 12 * dt; e.y += e.vy * dt; if (e.y <= e.base) { e.y = e.base; e.vy = 0; } }
+    if (e.t >= e.nextShot && G.downT <= 0) {
+      e.nextShot += e.interval * rand(0.8, 1.25); e.muzzle = 0.07;
+      if (Math.random() < e.acc) hurtPlayer(e.dmg, Math.atan2(dx, dz), inPlay);
+    }
+    if (e.life && e.t > e.life) { e.alive = false; e.die = 0.3; if (inPlay) G.cur.misses++; }
+  }
+  G.enemies = G.enemies.filter(e => e.alive || e.die > 0);
+}
+function hurtPlayer(dmg, bearing, inPlay) {
+  if (G.downT > 0) return;
+  G.hp -= dmg; G.lastHurt = G.clock; G.dmgArcs.push({ b: bearing, t: 1 });
+  if (inPlay) G.cur.dmgTaken += dmg;
+  sfx('hurt');
+  if (G.hp <= 0) {
+    G.hp = 0; G.downT = 1.6; G.streak = 0;
+    if (inPlay) G.cur.deaths++;
+    for (const e of G.enemies) e.nextShot = e.t + 2;
+    G.feed.unshift({ text: 'You were knocked', t: 2.5, bad: true });
+  }
+}
+
+/* ---------------- Shooting ---------------- */
+function shotHit(ox, oy, only) {
+  const px = W / 2 + ox, py = H / 2 + oy;
+  let best = null;
+  for (const e of (only ? [only] : G.enemies)) {
+    if (!e.alive) continue;
+    const geo2 = enemyGeo(e); if (!geo2) continue;
+    const { sx, sy, s, Z } = geo2;
+    const hx = sx, hy = sy - 0.72 * s, hr = 0.16 * s + 1;
+    let hit = false, head = false;
+    if ((px - hx) ** 2 + (py - hy) ** 2 <= hr * hr) { hit = true; head = true; }
+    else if (px >= sx - 0.33 * s - 1 && px <= sx + 0.33 * s + 1 && py >= sy - 0.58 * s && py <= sy + 0.9 * s) hit = true;
+    if (hit && (!best || Z < best.Z)) best = { e, head, Z };
+  }
+  if (!only) for (const p of PILLARS) {
+    const q = pillarGeo(p); if (!q) continue;
+    if (px >= q.sx - q.hw && px <= q.sx + q.hw && py >= q.top && py <= q.bot && (!best || q.Z < best.Z)) best = { pillar: p, Z: q.Z };
+  }
+  return best;
+}
+function startReload() { const w = G.weapon; if (G.reloadT > 0 || G.ammo >= w.mag) return; G.reloadT = w.reload; G.spray = 0; sfx('reload'); }
+function handleFire(dt, inPlay) {
+  const w = G.weapon;
+  G.fireCD = Math.max(-w.interval, G.fireCD - dt);
+  const trig = pad.rt > 0.35, edge = trig && !G.prevTrig; G.prevTrig = trig;
+  if (G.reloadT > 0) { G.reloadT -= dt; if (G.reloadT <= 0) { G.reloadT = 0; G.ammo = w.mag; } return false; }
+  if (pressed('reload')) { startReload(); return false; }
+  if (!trig || G.downT > 0) { G.spray = 0; return false; }
+  if (G.ammo <= 0) { startReload(); return false; }
+  if (w.auto ? G.fireCD <= 0 : (edge && G.fireCD <= 0)) { G.fireCD += w.interval; if (G.fireCD < 0) G.fireCD = 0; fire(inPlay); }
+  return true;
+}
+function fire(inPlay) {
+  const w = G.weapon, B = G.cur;
+  G.ammo--; G.spray++; G.kick = 1; G.muzzleT = 0.05;
+  sfx(w.big || w === WEAPONS.dmr4 ? 'snipe' : 'shot');
+  const spr = Math.tan(lerp(w.spreadHip, w.spreadAds, G.ads) * DEG) * cam.f;
+  const a = Math.random() * TAU, r = Math.sqrt(Math.random()) * spr, ox = Math.cos(a) * r, oy = Math.sin(a) * r;
+  const scoped = w.scope && G.ads > 0.8;
+  if (inPlay && B.cat === 'recoil' && G.spray >= 3) {
+    let bestE = null, bestErr = 1e9;
+    for (const e of G.enemies) {
+      if (!e.alive) continue;
+      const [X, Y, Z] = toCam(e.x, e.y + 1.0, e.z), dist = Math.hypot(e.x - cam.x, e.z - cam.z);
+      const ye = Math.abs(Math.atan2(X, Z)), hw = Math.atan(0.4 / dist);
+      if (ye < 2.5 * hw && ye < bestErr) { bestErr = ye; bestE = { Y, X, Z, dist }; }
+    }
+    if (bestE) { const pe = Math.atan2(bestE.Y, Math.hypot(bestE.X, bestE.Z)); B.vErrAcc += clamp(-pe / Math.atan(0.6 / bestE.dist), -3, 3); B.vErrN++; }
+  }
+  const res = shotHit(ox, oy);
+  if (inPlay) { B.shots++; if (scoped) B.scopeShots++; }
+  const pt = [W / 2 + ox, H / 2 + oy];
+  if (res && res.e) {
+    const e = res.e, dmg = Math.round(w.dmg * (res.head ? w.head : 1)), dealt = Math.min(dmg, e.hp);
+    e.hp -= dmg; e.flash = 0.07; G.hitT = 0.14; G.hitHead = res.head;
+    sfx(res.head ? 'head' : 'hit');
+    G.fx.push({ type: 'num', x: pt[0] + rand(-10, 10) * DPR, y: pt[1] - 20 * DPR, t: 0.7, text: String(dmg), head: res.head });
+    if (inPlay) {
+      B.hits++; if (res.head) B.heads++; B.dmg += dealt; if (scoped) B.scopeHits++;
+      if (!e.eng.done) { e.eng.done = true; B.engs.push({ t: e.t, d0: e.eng.d0, overs: e.eng.overs, sat: e.eng.sat }); }
+      if (B.cat === 'recoil' && G.spray >= 3) B.sprayHits++;
+    }
+    if (e.hp <= 0) {
+      e.alive = false; e.die = 0.5; G.killT = 0.32; G.kills++; G.streak++; G.score += 100 + (res.head ? 50 : 0);
+      sfx('kill'); if (inPlay) B.kills++;
+      G.feed.unshift({ text: (res.head ? 'Headshot' : 'Eliminated') + (G.streak > 1 ? ' ×' + G.streak : ''), t: 2.2 });
+      if (G.feed.length > 4) G.feed.length = 4;
+    }
+  } else if (res && res.pillar) {
+    G.fx.push({ type: 'spark', x: pt[0], y: pt[1], t: 0.18 });
+  }
+  G.tracers.push({ x: pt[0], y: pt[1], t: 0.06 });
+  const ramp = G.spray <= 3 ? 0.6 : 1, kv = w.kickV * ramp * DEG * rand(0.9, 1.1);
+  cam.pitch = clamp(cam.pitch + kv, -1.1, 1.1);
+  cam.yaw += w.kickH * DEG * (Math.sin(G.spray * 0.9) * 0.6 + rand(-0.5, 0.5));
+  if (inPlay && B.cat === 'recoil' && G.spray >= 3) { B.sprayKick += kv; B.sprayShots++; }
+  if (G.ammo <= 0) startReload();
+}
+
+/* ---------------- Game update ---------------- */
+function updateGame(dt) {
+  if (pressed('pause')) { pauseGame('Paused. The round timer is stopped.'); return; }
+  if (pressed('mute')) { muted = !muted; toast(muted ? 'Sound off' : 'Sound on'); }
+  G.clock += dt; TN.clock += dt;
+  const B = G.cur, w = G.weapon, inPlay = G.intro <= 0 && !B.done && !B.warm;
+  const wantAds = pad.lt > 0.4 && G.reloadT <= 0 && G.downT <= 0 ? 1 : 0;
+  G.ads = clamp(G.ads + (wantAds ? 1 : -1) * dt * (w.scope ? 5 : 8), 0, 1);
+  const zoom = lerp(1, w.zoom, G.ads), vfov = 2 * Math.atan(Math.tan(HIP_VFOV / 2) / zoom);
+  const [ax, ay] = processStick(pad.rx, pad.ry, G.dzR, CURVE);
+  const rate = BASE_RATE * lerp(tunedM('hip'), tunedM(w.key) / w.zoom, G.ads);
+  cam.yaw += ax * rate * dt;
+  const dp = -ay * rate * 0.7 * dt;
+  cam.pitch = clamp(cam.pitch + dp, -1.1, 1.1);
+  const [mx, my] = processStick(pad.lx, pad.ly, G.dzL, 1);
+  const spd = 5.5 * (G.ads > 0.5 ? 0.6 : 1) * (G.downT > 0 ? 0 : 1);
+  cam.x += (Math.cos(cam.yaw) * mx + Math.sin(cam.yaw) * -my) * spd * dt;
+  cam.z += (-Math.sin(cam.yaw) * mx + Math.cos(cam.yaw) * -my) * spd * dt;
+  const pr = Math.hypot(cam.x, cam.z); if (pr > ARENA - 1) { cam.x *= (ARENA - 1) / pr; cam.z *= (ARENA - 1) / pr; }
+  basis(vfov);
+  if (G.intro > 0) G.intro -= dt;
+  else { B.playT += dt; spawner(dt); }
+  const firing = handleFire(dt, inPlay);
+  basis(vfov);
+  updateEnemies(dt, inPlay);
+  if (inPlay) {
+    const rmag = Math.hypot(pad.rx, pad.ry);
+    const scopeDrill = SCOPE_CATS.includes(B.cat);
+    const countTurn = scopeDrill ? G.ads > 0.8 : (B.cat === 'flick' || B.cat === 'cqb') ? G.ads < 0.5 : true;
+    if (countTurn) { if (rmag > 0.3) B.turnT += dt; if (rmag > 0.95) B.satT += dt; }
+    if (B.cat === 'recoil' && firing && G.spray >= 3) B.sprayStick += -dp;
+    for (const e of G.enemies) {
+      if (!e.alive || e.eng.done) continue;
+      const [X, , Z] = toCam(e.x, e.y + 1.1, e.z), dist = Math.hypot(e.x - cam.x, e.z - cam.z);
+      const err = Math.atan2(X, Z), hw = Math.atan(0.42 / dist);
+      if (rmag > 0.95) e.eng.sat += dt;
+      if (Math.abs(err) > hw && Math.abs(err) < 1.5) { const sd = Math.sign(err); if (e.eng.side && sd !== e.eng.side) e.eng.overs++; e.eng.side = sd; }
+    }
+    if (B.cat === 'track' || (scopeDrill && G.ads > 0.8)) {
+      B.microT += dt;
+      const arx = Math.abs(pad.rx);
+      if (arx > 0.04 && arx < 0.5) { const sg = Math.sign(pad.rx); if (G.microSign && sg !== G.microSign) B.microRev++; G.microSign = sg; }
+      else if (arx >= 0.5) G.microSign = 0;
+    }
+    if (B.cat === 'track') {
+      const e = G.enemies.find(q => q.alive);
+      if (e) {
+        B.aliveT += dt;
+        const on = !!shotHit(0, 0, e);
+        if (on) B.onT += dt;
+        if (firing) { B.fireT += dt; if (on) B.fireOnT += dt; }
+        const bAng = Math.atan2(e.x - cam.x, e.z - cam.z);
+        if (e.prevB !== null && dt > 0) {
+          const angVel = wrapA(bAng - e.prevB) / dt;
+          const [X, , Z] = toCam(e.x, e.y + 1.1, e.z), dist = Math.hypot(e.x - cam.x, e.z - cam.z);
+          const err = Math.atan2(X, Z), hw = Math.atan(0.4 / dist);
+          if (Math.abs(angVel) > 0.15 && Math.abs(err) < 6 * hw) { B.lagAcc += clamp(err * Math.sign(angVel) / hw, -3, 3); B.lagN++; }
+        }
+        e.prevB = bAng;
+      }
+    }
+  }
+  if (G.downT > 0) { G.downT -= dt; if (G.downT <= 0) { G.downT = 0; G.hp = 100; } }
+  else if (G.clock - G.lastHurt > 3) G.hp = Math.min(100, G.hp + 30 * dt);
+  G.kick = Math.max(0, G.kick - dt * 9); G.muzzleT -= dt; G.hitT -= dt; G.killT -= dt;
+  if (G.banner) { G.banner.t -= dt; if (G.banner.t <= 0) G.banner = null; }
+  for (const f of G.fx) { f.t -= dt; if (f.type === 'num') f.y -= 40 * DPR * dt; }
+  G.fx = G.fx.filter(f => f.t > 0);
+  for (const t of G.tracers) t.t -= dt; G.tracers = G.tracers.filter(t => t.t > 0);
+  for (const a of G.dmgArcs) a.t -= dt * 0.9; G.dmgArcs = G.dmgArcs.filter(a => a.t > 0);
+  for (const f of G.feed) f.t -= dt; G.feed = G.feed.filter(f => f.t > 0);
+  if (B.playT >= B.dur) nextBlock();
+}
+
+/* ---------------- Game drawing ---------------- */
+function font(px, fam, wt) { return `${wt || ''} ${Math.round(px)}px ${fam}`; }
+const FD = '"Bungee", Impact, sans-serif', FM = '"JetBrains Mono", Consolas, monospace', FB = '"Barlow", "Segoe UI", sans-serif';
+function drawGame() {
+  drawWorld();
+  const list = [];
+  for (const p of PILLARS) { const q = pillarGeo(p); if (q) list.push({ Z: q.Z, p, q }); }
+  for (const e of G.enemies) { const q = enemyGeo(e); if (q) list.push({ Z: q.Z, e, q }); }
+  list.sort((a, b) => b.Z - a.Z);
+  for (const it of list) it.p ? drawPillar(it.p, it.q) : drawEnemy(it.e, it.q);
+  drawTracersFx();
+  drawGun();
+  drawHUD();
+}
+function gunLen(w) { return w.big ? 300 : w === WEAPONS.dmr4 ? 275 : w === WEAPONS.smg ? 200 : 250; }
+function gunBase() {
+  const ads = G.ads, w = G.weapon;
+  const bx = lerp(W * 0.73, W * 0.53, ads);
+  let by = lerp(H * 1.0, H * 1.08, ads) + G.kick * H * 0.025;
+  if (G.reloadT > 0) by += H * 0.14 * Math.sin(clamp(1 - G.reloadT / w.reload, 0, 1) * Math.PI);
+  const ang = Math.atan2(H / 2 - by, W / 2 - bx) + Math.PI / 2;
+  const sc = H / 900 * (w.big ? 1.15 : 1);
+  const L = gunLen(w) * sc;
+  return { bx, by, ang, sc, tip: [bx + Math.sin(ang) * L, by - Math.cos(ang) * L] };
+}
+function drawTracersFx() {
+  const gb = gunBase();
+  g.lineCap = 'round';
+  for (const t of G.tracers) {
+    g.strokeStyle = `rgba(255,214,150,${clamp(t.t / 0.06, 0, 1) * 0.8})`; g.lineWidth = 2 * DPR;
+    g.beginPath(); g.moveTo(gb.tip[0], gb.tip[1]); g.lineTo(t.x, t.y); g.stroke();
+  }
+  for (const f of G.fx) {
+    if (f.type === 'num') {
+      g.globalAlpha = clamp(f.t / 0.7, 0, 1);
+      g.font = font((f.head ? 22 : 17) * DPR, FD); g.textAlign = 'center';
+      g.fillStyle = f.head ? '#ffb766' : '#f4e8d4'; g.strokeStyle = 'rgba(0,0,0,.6)'; g.lineWidth = 3 * DPR;
+      g.strokeText(f.text, f.x, f.y); g.fillText(f.text, f.x, f.y); g.globalAlpha = 1;
+    } else {
+      g.fillStyle = `rgba(255,190,120,${f.t / 0.18})`; g.beginPath(); g.arc(f.x, f.y, 4 * DPR, 0, TAU); g.fill();
+    }
+  }
+}
+function drawGun() {
+  const w = G.weapon; if (!w) return;
+  if (w.scope && G.ads > 0.7) return;
+  const { bx, by, ang, sc } = gunBase();
+  g.save(); g.translate(bx, by); g.rotate(ang); g.scale(sc, sc);
+  const smg = w === WEAPONS.smg, len = gunLen(w);
+  g.fillStyle = '#1b1430'; g.fillRect(-9, -len, 18, len - 90);
+  rrect(-46, -120, 92, 230, 14); g.fillStyle = '#2d2350'; g.fill();
+  g.fillStyle = '#3d3166'; g.fillRect(-46, -120, 92, 26);
+  g.fillStyle = '#ff8a3d'; g.fillRect(-46, -40, 92, 8);
+  g.fillStyle = '#231a3f'; g.save(); g.translate(18, 20); g.rotate(0.18); g.fillRect(0, 0, 30, smg ? 90 : 70); g.restore();
+  if (w.scope) {
+    const sl = 80 + w.zoom * 8;
+    g.fillStyle = '#141024'; rrect(-22, -110 - sl, 44, sl, 10); g.fill();
+    g.fillStyle = '#ffb766'; g.fillRect(-22, -114 - sl, 44, 6);
+  } else if (w.dot) { g.fillStyle = '#141024'; g.fillRect(-16, -150, 32, 30); }
+  if (G.muzzleT > 0) {
+    g.fillStyle = 'rgba(255,214,140,.95)'; g.beginPath();
+    for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, rr = i % 2 ? 14 : 38; g.lineTo(Math.cos(a) * rr, -len - 10 + Math.sin(a) * rr); }
+    g.fill();
+  }
+  g.restore();
+}
+function drawHUD() {
+  const u = H / 900, cx = W / 2, cy = H / 2, w = G.weapon, B = G.cur;
+  if (w.scope && G.ads > 0.6) {
+    const a = clamp((G.ads - 0.6) / 0.4, 0, 1), r = Math.min(W, H) * 0.44;
+    g.globalAlpha = a; g.fillStyle = '#05030b';
+    g.beginPath(); g.rect(0, 0, W, H); g.arc(cx, cy, r, 0, TAU, true); g.fill();
+    g.strokeStyle = '#05030b'; g.lineWidth = 2 * DPR;
+    g.beginPath(); g.moveTo(cx - r, cy); g.lineTo(cx - 6 * DPR, cy); g.moveTo(cx + 6 * DPR, cy); g.lineTo(cx + r, cy);
+    g.moveTo(cx, cy + 6 * DPR); g.lineTo(cx, cy + r); g.moveTo(cx, cy - r); g.lineTo(cx, cy - 6 * DPR); g.stroke();
+    for (let i = 1; i <= 4; i++) { g.fillStyle = '#05030b'; g.fillRect(cx - 5 * DPR, cy + i * r * 0.1, 10 * DPR, 2 * DPR); }
+    g.fillStyle = '#ff5170'; g.beginPath(); g.arc(cx, cy, 1.8 * DPR, 0, TAU); g.fill();
+    g.strokeStyle = 'rgba(255,138,61,.35)'; g.lineWidth = 6 * DPR; g.beginPath(); g.arc(cx, cy, r, 0, TAU); g.stroke();
+    g.fillStyle = '#ffb766'; g.font = font(14 * u, FM, 600); g.textAlign = 'center';
+    g.fillText(w.ads.toUpperCase(), cx, cy + r - 16 * u);
+    g.globalAlpha = 1;
+  } else {
+    const spr = Math.tan(lerp(w.spreadHip, w.spreadAds, G.ads) * DEG) * cam.f + 5 * DPR + G.kick * 6 * DPR;
+    const len = 9 * DPR;
+    if (w.dot && G.ads > 0.3) {
+      g.globalAlpha = clamp((G.ads - 0.3) / 0.7, 0, 1);
+      g.strokeStyle = 'rgba(20,14,36,.9)'; g.lineWidth = 10 * DPR;
+      g.beginPath(); g.arc(cx, cy, H * 0.11, 0, TAU); g.stroke();
+      g.strokeStyle = 'rgba(255,138,61,.5)'; g.lineWidth = 1.5 * DPR; g.beginPath(); g.arc(cx, cy, H * 0.11 - 5 * DPR, 0, TAU); g.stroke();
+      g.fillStyle = '#ff3355'; g.beginPath(); g.arc(cx, cy, 3 * DPR, 0, TAU); g.fill();
+      g.globalAlpha = 1;
+    }
+    if (!(G.ads > 0.6 && w.dot)) {
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        g.strokeStyle = 'rgba(0,0,0,.55)'; g.lineWidth = 4 * DPR;
+        g.beginPath(); g.moveTo(cx + dx * spr, cy + dy * spr); g.lineTo(cx + dx * (spr + len), cy + dy * (spr + len)); g.stroke();
+        g.strokeStyle = '#f4e8d4'; g.lineWidth = 2 * DPR;
+        g.beginPath(); g.moveTo(cx + dx * spr, cy + dy * spr); g.lineTo(cx + dx * (spr + len), cy + dy * (spr + len)); g.stroke();
+      }
+      g.fillStyle = '#f4e8d4'; g.fillRect(cx - DPR, cy - DPR, 2 * DPR, 2 * DPR);
+    }
+  }
+  if (G.hitT > 0 || G.killT > 0) {
+    const kill = G.killT > 0, s1 = (kill ? 9 : 6) * DPR, s2 = (kill ? 20 : 14) * DPR;
+    g.strokeStyle = kill ? '#ff5170' : G.hitHead ? '#ffb766' : '#ffffff'; g.lineWidth = (kill ? 3 : 2) * DPR;
+    g.beginPath();
+    for (const [dx, dy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) { g.moveTo(cx + dx * s1, cy + dy * s1); g.lineTo(cx + dx * s2, cy + dy * s2); }
+    g.stroke();
+  }
+  const ringR = Math.min(W, H) * 0.17;
+  for (const e of G.enemies) {
+    if (!e.alive) continue;
+    const [X, Y, Z] = toCam(e.x, e.y + 1.1, e.z);
+    const onScreen = Z > 0.4 && Math.abs(X / Z * cam.f) < W / 2 * 0.95 && Math.abs(Y / Z * cam.f) < H / 2 * 0.95;
+    if (onScreen) continue;
+    let dx = X, dy = -Y; if (Z < 0 && Math.abs(dx) < 0.01) dx = 0.01;
+    const a = Math.atan2(dy, dx), px = cx + Math.cos(a) * ringR, py = cy + Math.sin(a) * ringR, s = 11 * DPR;
+    g.fillStyle = 'rgba(255,81,112,.9)'; g.beginPath();
+    g.moveTo(px + Math.cos(a) * s, py + Math.sin(a) * s);
+    g.lineTo(px + Math.cos(a + 2.4) * s * 0.8, py + Math.sin(a + 2.4) * s * 0.8);
+    g.lineTo(px + Math.cos(a - 2.4) * s * 0.8, py + Math.sin(a - 2.4) * s * 0.8); g.fill();
+  }
+  for (const d of G.dmgArcs) {
+    const rel = wrapA(d.b - cam.yaw) - Math.PI / 2;
+    g.strokeStyle = `rgba(255,81,112,${d.t * 0.85})`; g.lineWidth = 7 * DPR;
+    g.beginPath(); g.arc(cx, cy, ringR * 1.25, rel - 0.3, rel + 0.3); g.stroke();
+  }
+  const hurt = 1 - G.hp / 100;
+  if (hurt > 0.35) {
+    const vg = g.createRadialGradient(cx, cy, Math.min(W, H) * 0.3, cx, cy, Math.max(W, H) * 0.7);
+    vg.addColorStop(0, 'rgba(255,40,80,0)'); vg.addColorStop(1, `rgba(255,40,80,${(hurt - 0.35) * 0.6})`);
+    g.fillStyle = vg; g.fillRect(0, 0, W, H);
+  }
+  const pad16 = 22 * u, tr = G.trial;
+  const roundLabel = B.warm ? 'WARM-UP · NOT SCORED' : `TUNING ${tr.p.name.toUpperCase()} · TRY ${tr.p.tries + 1}`;
+  g.textAlign = 'center';
+  g.fillStyle = 'rgba(20,15,38,.72)'; rrect(cx - 230 * u, pad16, 460 * u, 66 * u, 10 * u); g.fill();
+  g.fillStyle = '#ffb766'; g.font = font(13 * u, FM, 600);
+  g.fillText(roundLabel, cx, pad16 + 20 * u);
+  g.fillStyle = '#f4e8d4'; g.font = font(20 * u, FD);
+  g.fillText(CATS[B.cat].name.toUpperCase(), cx, pad16 + 44 * u);
+  g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(cx - 210 * u, pad16 + 54 * u, 420 * u, 4 * u);
+  g.fillStyle = '#ff8a3d'; g.fillRect(cx - 210 * u, pad16 + 54 * u, 420 * u * clamp(B.playT / B.dur, 0, 1), 4 * u);
+  g.textAlign = 'right'; g.font = font(15 * u, FM, 600); g.fillStyle = '#f4e8d4';
+  g.fillText(mmss(B.dur - B.playT), cx + 220 * u, pad16 + 20 * u);
+  g.textAlign = 'left'; g.fillStyle = '#b6aacb'; g.font = font(13 * u, FM);
+  g.fillText('≈' + mmss(timeLeft()) + ' LEFT', cx - 220 * u, pad16 + 20 * u);
+  if (G.banner) {
+    const a = clamp(G.banner.t / 0.4, 0, 1);
+    g.globalAlpha = a; g.font = font(15 * u, FB, 700);
+    const tw = g.measureText(G.banner.text).width + 40 * u;
+    g.fillStyle = G.banner.locked ? 'rgba(69,216,195,.18)' : 'rgba(255,138,61,.16)';
+    rrect(cx - tw / 2, pad16 + 76 * u, tw, 30 * u, 15 * u); g.fill();
+    g.strokeStyle = G.banner.locked ? 'rgba(69,216,195,.8)' : 'rgba(255,138,61,.7)'; g.lineWidth = 1.5 * u; g.stroke();
+    g.fillStyle = G.banner.locked ? '#45d8c3' : '#ffb766'; g.textAlign = 'center';
+    g.fillText(G.banner.text, cx, pad16 + 96 * u);
+    g.globalAlpha = 1;
+  }
+  const acc = B.shots ? Math.round(B.hits / B.shots * 100) : 0;
+  const locked = TN.ps.filter(p => p.locked).length;
+  g.textAlign = 'left'; g.fillStyle = '#f4e8d4'; g.font = font(26 * u, FD);
+  g.fillText(String(G.kills), pad16 + 4 * u, pad16 + 30 * u);
+  g.font = font(12 * u, FM); g.fillStyle = '#b6aacb';
+  g.fillText('KILLS', pad16 + 4 * u, pad16 + 48 * u);
+  g.fillText(`ROUND ACCURACY ${acc}%`, pad16 + 4 * u, pad16 + 66 * u);
+  g.fillStyle = locked === TN.ps.length ? '#45d8c3' : '#b6aacb';
+  g.fillText(`SETTINGS LOCKED ${locked} OF ${TN.ps.length}`, pad16 + 4 * u, pad16 + 84 * u);
+  if (tr) { g.fillStyle = '#ffb766'; g.fillText(`TRYING ${tr.p.name.toUpperCase()} AT ${Math.round(tr.mult * 100)}%`, pad16 + 4 * u, pad16 + 102 * u); }
+  g.textAlign = 'right'; g.font = font(15 * u, FB, 700);
+  G.feed.forEach((f, i) => { g.globalAlpha = clamp(f.t, 0, 1); g.fillStyle = f.bad ? '#ff5170' : '#f4e8d4'; g.fillText(f.text, W - pad16, pad16 + 24 * u + i * 22 * u); });
+  g.globalAlpha = 1;
+  const hbW = 260 * u, hbH = 14 * u, hbX = pad16, hbY = H - pad16 - hbH;
+  g.fillStyle = 'rgba(20,15,38,.75)'; g.fillRect(hbX - 4 * u, hbY - 28 * u, hbW + 8 * u, hbH + 34 * u);
+  g.fillStyle = '#b6aacb'; g.textAlign = 'left'; g.font = font(12 * u, FM); g.fillText('HEALTH', hbX, hbY - 10 * u);
+  g.fillStyle = 'rgba(255,255,255,.1)'; g.fillRect(hbX, hbY, hbW, hbH);
+  g.fillStyle = G.hp > 40 ? '#45d8c3' : '#ff5170'; g.fillRect(hbX, hbY, hbW * G.hp / 100, hbH);
+  g.fillStyle = 'rgba(20,15,38,.8)'; for (let i = 1; i < 5; i++) g.fillRect(hbX + hbW * i / 5 - u, hbY, 2 * u, hbH);
+  g.textAlign = 'right'; g.fillStyle = '#f4e8d4'; g.font = font(38 * u, FD);
+  g.fillText(G.reloadT > 0 ? '··' : String(G.ammo), W - pad16 - 64 * u, H - pad16);
+  g.font = font(16 * u, FM); g.fillStyle = '#b6aacb'; g.fillText('/ ' + w.mag, W - pad16, H - pad16 - 4 * u);
+  g.font = font(13 * u, FM, 600); g.fillStyle = '#ffb766';
+  g.fillText((w.name + ' · ' + gl('aim') + ': ' + w.ads).toUpperCase(), W - pad16, H - pad16 - 46 * u);
+  if (G.reloadT > 0) {
+    g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(W - pad16 - 160 * u, H - pad16 - 72 * u, 160 * u, 4 * u);
+    g.fillStyle = '#ffb766'; g.fillRect(W - pad16 - 160 * u, H - pad16 - 72 * u, 160 * u * (1 - G.reloadT / w.reload), 4 * u);
+  }
+  if (G.downT > 0) {
+    g.fillStyle = 'rgba(10,5,20,.55)'; g.fillRect(0, 0, W, H);
+    g.textAlign = 'center'; g.fillStyle = '#ff5170'; g.font = font(40 * u, FD); g.fillText('KNOCKED', cx, cy - 10 * u);
+    g.fillStyle = '#f4e8d4'; g.font = font(16 * u, FB, 600); g.fillText('Back in ' + G.downT.toFixed(1) + 's', cx, cy + 22 * u);
+  }
+  if (G.intro > 0) {
+    const a = clamp(G.intro / 0.4, 0, 1) * clamp((INTRO - G.intro) / 0.25, 0, 1);
+    g.globalAlpha = a;
+    const cw = Math.min(W - 40 * u, 640 * u), ch = 190 * u, x0 = cx - cw / 2, y0 = cy - ch / 2 - 60 * u;
+    g.fillStyle = 'rgba(20,15,38,.9)'; rrect(x0, y0, cw, ch, 14 * u); g.fill();
+    g.strokeStyle = 'rgba(255,138,61,.6)'; g.lineWidth = 1.5 * u; g.stroke();
+    g.textAlign = 'center'; g.fillStyle = '#ffb766'; g.font = font(13 * u, FM, 600);
+    g.fillText(B.warm ? 'WARM-UP · GET A FEEL FOR THE CONTROLS' : `ROUND ${G.round} · TUNING ${tr.p.name.toUpperCase()} · ${w.name.toUpperCase()}`, cx, y0 + 34 * u);
+    g.fillStyle = '#f4e8d4'; g.font = font(36 * u, FD); g.fillText(CATS[B.cat].name.toUpperCase(), cx, y0 + 82 * u);
+    g.fillStyle = '#b6aacb'; g.font = font(17 * u, FB, 500);
+    wrapText(CATS[B.cat].blurb, cx, y0 + 118 * u, cw - 60 * u, 22 * u);
+    g.font = font(13 * u, FM); g.fillStyle = '#8f84a8';
+    g.fillText(`${gl('shoot')} shoot · ${gl('aim')} aim / scope · ${gl('reload')} reload · ${gl('pause')} pause`, cx, y0 + ch - 18 * u);
+    g.globalAlpha = 1;
+  }
+}
+function wrapText(text, x, y, maxW, lh) {
+  const words = text.split(' '); let line = '', yy = y;
+  for (const w of words) { const t = line ? line + ' ' + w : w; if (g.measureText(t).width > maxW && line) { g.fillText(line, x, yy); line = w; yy += lh; } else line = t; }
+  if (line) g.fillText(line, x, yy);
+}
+function ambient(dt) {
+  cam.yaw += dt * 0.06; cam.pitch = 0.04; cam.x = Math.sin(cam.yaw * 0.3) * 4; cam.z = Math.cos(cam.yaw * 0.3) * 4;
+  basis(HIP_VFOV); drawWorld();
+  const list = [];
+  for (const p of PILLARS) { const q = pillarGeo(p); if (q) list.push({ Z: q.Z, p, q }); }
+  list.sort((a, b) => b.Z - a.Z);
+  for (const it of list) drawPillar(it.p, it.q);
+}
+
+/* ---------------- Stick visualiser ---------------- */
+const trace = { L: [], R: [] };
+function drawPadViz(c, opt) {
+  const x2 = c.getContext('2d'), w = c.width, h = c.height, k = w / 640;
+  x2.clearRect(0, 0, w, h);
+  const r = Math.min(h * 0.34, w * 0.17), cyy = h * 0.46;
+  const sticks = [['L', w * 0.3, pad.lx, pad.ly], ['R', w * 0.7, pad.rx, pad.ry]];
+  for (const [key, cxp, x, y] of sticks) {
+    const focus = !opt || !opt.only || opt.only === key;
+    x2.globalAlpha = focus ? 1 : 0.35;
+    x2.fillStyle = 'rgba(255,255,255,.03)'; x2.beginPath(); x2.arc(cxp, cyy, r, 0, TAU); x2.fill();
+    if (opt && opt.bins && opt.bins[key]) {
+      const bins = opt.bins[key];
+      for (let i = 0; i < 36; i++) {
+        const v = bins[i]; if (v <= 0) continue;
+        const a0 = -Math.PI + i / 36 * TAU, a1 = a0 + TAU / 36;
+        x2.fillStyle = 'rgba(69,216,195,.3)'; x2.beginPath(); x2.moveTo(cxp, cyy); x2.arc(cxp, cyy, r * Math.min(1.1, v), a0, a1); x2.closePath(); x2.fill();
+      }
+    }
+    x2.strokeStyle = 'rgba(244,232,212,.28)'; x2.lineWidth = 2 * k; x2.beginPath(); x2.arc(cxp, cyy, r, 0, TAU); x2.stroke();
+    x2.strokeStyle = 'rgba(244,232,212,.12)'; x2.lineWidth = 1 * k;
+    x2.beginPath(); x2.moveTo(cxp - r, cyy); x2.lineTo(cxp + r, cyy); x2.moveTo(cxp, cyy - r); x2.lineTo(cxp, cyy + r); x2.stroke();
+    const tr = trace[key]; tr.push([x, y]); if (tr.length > 45) tr.shift();
+    x2.strokeStyle = 'rgba(255,138,61,.55)'; x2.lineWidth = 2 * k; x2.beginPath();
+    tr.forEach((p, i) => { const X = cxp + p[0] * r, Y = cyy + p[1] * r; i ? x2.lineTo(X, Y) : x2.moveTo(X, Y); }); x2.stroke();
+    x2.fillStyle = '#ff8a3d'; x2.beginPath(); x2.arc(cxp + clamp(x, -1.2, 1.2) * r, cyy + clamp(y, -1.2, 1.2) * r, 8 * k, 0, TAU); x2.fill();
+    x2.fillStyle = 'rgba(244,232,212,.75)'; x2.font = `600 ${Math.round(13 * k)}px "JetBrains Mono", monospace`; x2.textAlign = 'center';
+    x2.fillText((key === 'L' ? 'LEFT  ' : 'RIGHT  ') + Math.min(1, Math.hypot(x, y)).toFixed(2), cxp, cyy + r + 24 * k);
+    x2.globalAlpha = 1;
+  }
+  const tw = 14 * k, th = h * 0.62, ty = cyy - th / 2;
+  for (const [v, tx, lab] of [[pad.lt, w * 0.06, gl('aim')], [pad.rt, w * 0.94 - tw, gl('shoot')]]) {
+    x2.fillStyle = 'rgba(255,255,255,.07)'; x2.fillRect(tx, ty, tw, th);
+    x2.fillStyle = '#ffb766'; x2.fillRect(tx, ty + th * (1 - v), tw, th * v);
+    x2.fillStyle = 'rgba(244,232,212,.75)'; x2.font = `600 ${Math.round(12 * k)}px "JetBrains Mono", monospace`; x2.textAlign = 'center';
+    x2.fillText(lab, tx + tw / 2, ty + th + 18 * k);
+  }
+  const fam = pad.info && !pad.custom ? pad.info.family : 'generic';
+  const cols = fam === 'xbox' ? ['#5fd068', '#ff5a5a', '#4aa3ff', '#ffd23f'] : fam === 'ps' ? ['#8fb4ff', '#ff7a7a', '#f39bd6', '#5fd6ad'] : ['#f4e8d4', '#f4e8d4', '#f4e8d4', '#f4e8d4'];
+  const fb = [['confirm', 0, 1], ['back', 1, 0], ['reload', -1, 0], ['skip', 0, -1]];
+  const bx = w * 0.5, by = cyy, bs = 13 * k;
+  fb.forEach(([act, dx, dy], i) => {
+    x2.fillStyle = pad.act[act] ? cols[i] : 'rgba(255,255,255,.08)';
+    x2.beginPath(); x2.arc(bx + dx * bs * 1.6, by + dy * bs * 1.6, bs * 0.75, 0, TAU); x2.fill();
+  });
+}
+
+/* ---------------- Button setup wizard ---------------- */
+const MAP_STEPS = [
+  { k: 'lx', kind: 'axis', text: 'Push the LEFT stick to the RIGHT and hold it', short: 'Left stick →' },
+  { k: 'ly', kind: 'axis', text: 'Push the LEFT stick DOWN and hold it', short: 'Left stick ↓' },
+  { k: 'rx', kind: 'axis', text: 'Push the RIGHT stick to the RIGHT and hold it', short: 'Right stick →' },
+  { k: 'ry', kind: 'axis', text: 'Push the RIGHT stick DOWN and hold it', short: 'Right stick ↓' },
+  { k: 'shoot', kind: 'btn', text: 'Hold the button you SHOOT with (usually the right trigger)', short: 'Shoot' },
+  { k: 'aim', kind: 'btn', text: 'Hold the button you AIM with (usually the left trigger)', short: 'Aim' },
+  { k: 'reload', kind: 'btn', text: 'Press the button you want for RELOAD', short: 'Reload' },
+  { k: 'confirm', kind: 'btn', text: 'Press the button you use to CONFIRM in menus (usually the bottom face button)', short: 'Confirm' },
+  { k: 'back', kind: 'btn', text: 'Press the button you use to go BACK (usually the right face button)', short: 'Back' },
+  { k: 'skip', kind: 'btn', text: 'Press the TOP face button. It skips steps.', short: 'Skip' },
+  { k: 'pause', kind: 'btn', text: 'Press START, OPTIONS or + to pause', short: 'Pause' }
+];
+let WZ = null;
+function rawState() { const gp = pad.gp; if (!gp) return null; return { axes: Array.from(gp.axes), btn: Array.from(gp.buttons, b => b.value > 0 ? b.value : (b.pressed ? 1 : 0)) }; }
+function startWizard() {
+  WZ = { i: -1, phase: 'calm', t: 0, base: null, map: { axes: {}, btn: {} }, cand: null, candT: 0, stickAxes: new Set(), usedBtn: new Set(), usedAx: new Set() };
+  show('map'); renderWizard();
+}
+function renderWizard() {
+  $('#w-list').innerHTML = MAP_STEPS.map((s, i) => `<li class="${i < WZ.i ? 'done' : i === WZ.i ? 'active' : ''}">${esc(s.short)}</li>`).join('');
+  if (WZ.i < 0) { $('#w-text').textContent = 'Let go of everything for a second'; $('#w-sub').textContent = 'The page is learning what your controller looks like at rest.'; }
+  else { $('#w-text').textContent = MAP_STEPS[WZ.i].text; $('#w-sub').textContent = `Step ${WZ.i + 1} of ${MAP_STEPS.length}. Let go once the bar fills.`; }
+  $('#w-eyebrow').textContent = 'Button setup · ' + (pad.info ? pad.info.model : 'controller');
+}
+function wizardAccept(src) {
+  const st = MAP_STEPS[WZ.i];
+  if (st.kind === 'axis') WZ.map.axes[st.k] = src; else WZ.map.btn[st.k] = src;
+  sfx('tick');
+  WZ.i++; WZ.phase = 'release'; WZ.t = 0; WZ.cand = null; WZ.candT = 0;
+  if (WZ.i >= MAP_STEPS.length) finishWizard(); else renderWizard();
+}
+function finishWizard() {
+  const m = { axes: Object.assign({}, STD_MAP.axes, WZ.map.axes), btn: Object.assign({ up: null, down: null, left: null, right: null, mute: null }, WZ.map.btn) };
+  for (const k of ['confirm', 'back', 'reload', 'skip', 'aim', 'shoot', 'pause']) if (!m.btn[k]) m.btn[k] = STD_MAP.btn[k];
+  store.set(MAP_KEY + pad.id, m);
+  pad.map = m; pad.custom = true; refreshGlyphs(); connState = '';
+  WZ = null; show('connect'); toast('Buttons saved for this controller');
+}
+function updateWizard(dt) {
+  ambient(dt);
+  const s = rawState();
+  drawPadViz($('#wzviz'), null);
+  if (!s) { $('#w-note').textContent = 'Controller disconnected. Reconnect it to carry on.'; return; }
+  if (WZ.phase === 'calm') {
+    const stable = WZ.base && s.axes.every((v, i) => Math.abs(v - WZ.base.axes[i]) < 0.05) && s.btn.every((v, i) => Math.abs(v - WZ.base.btn[i]) < 0.2);
+    if (!stable) { WZ.base = s; WZ.t = 0; } else WZ.t += dt;
+    $('#w-bar').style.width = clamp(WZ.t / 1, 0, 1) * 100 + '%';
+    $('#w-note').textContent = WZ.t > 0 ? 'Hold still…' : 'Hands off the sticks and buttons.';
+    if (WZ.t > 1) { WZ.i = 0; WZ.phase = 'release'; WZ.t = 0; renderWizard(); }
+    return;
+  }
+  const st = MAP_STEPS[WZ.i];
+  const idle = s.axes.every((v, i) => Math.abs(v - WZ.base.axes[i]) < 0.3) && s.btn.every((v, i) => v < 0.3 || WZ.base.btn[i] > 0.5);
+  if (WZ.phase === 'release') {
+    $('#w-bar').style.width = '0%';
+    if (idle) { WZ.t += dt; if (WZ.t > 0.25) { WZ.phase = 'detect'; WZ.cand = null; } } else { WZ.t = 0; $('#w-note').textContent = 'Let go of everything first.'; }
+    return;
+  }
+  let cand = null;
+  if (st.kind === 'btn') {
+    for (let i = 0; i < s.btn.length; i++) if (s.btn[i] > 0.5 && WZ.base.btn[i] < 0.5 && !WZ.usedBtn.has(i)) { cand = { t: 'b', i }; break; }
+  }
+  if (!cand) {
+    let bestD = 0;
+    s.axes.forEach((v, i) => {
+      const d = v - WZ.base.axes[i];
+      if (Math.abs(d) < 0.6 || Math.abs(d) <= bestD) return;
+      if (st.kind === 'axis' && WZ.stickAxes.has(i)) return;
+      if (st.kind === 'btn' && (WZ.stickAxes.has(i) || WZ.usedAx.has(i + ':' + Math.sign(d)))) return;
+      bestD = Math.abs(d); cand = { t: 'a', i, sign: Math.sign(d) };
+    });
+  }
+  const same = cand && WZ.cand && cand.t === WZ.cand.t && cand.i === WZ.cand.i && cand.sign === WZ.cand.sign;
+  if (same) WZ.candT += dt; else { WZ.cand = cand; WZ.candT = 0; }
+  $('#w-bar').style.width = clamp(WZ.candT / 0.2, 0, 1) * 100 + '%';
+  $('#w-note').textContent = cand ? (cand.t === 'b' ? `Button ${cand.i} detected` : `Axis ${cand.i} detected`) : 'Waiting…';
+  if (cand && WZ.candT > 0.2) {
+    if (st.kind === 'axis') { WZ.stickAxes.add(cand.i); wizardAccept({ i: cand.i, inv: cand.sign < 0 }); }
+    else if (cand.t === 'b') { WZ.usedBtn.add(cand.i); wizardAccept({ t: 'b', i: cand.i }); }
+    else { WZ.usedAx.add(cand.i + ':' + cand.sign); wizardAccept({ t: 'a', i: cand.i, rest: WZ.base.axes[cand.i], full: cand.sign > 0 ? 1 : -1 }); }
+  }
+}
+$('#w-skip').onclick = () => { if (!WZ) return; if (WZ.i < 0) { WZ.base = rawState(); WZ.i = 0; WZ.phase = 'release'; renderWizard(); return; } const st = MAP_STEPS[WZ.i]; wizardAccept(st.kind === 'axis' ? STD_MAP.axes[st.k] : STD_MAP.btn[st.k]); };
+$('#w-restart').onclick = () => startWizard();
+$('#w-cancel').onclick = () => { WZ = null; show('connect'); };
+
+/* ---------------- Calibration ---------------- */
+const CAL_STEPS = [
+  { key: 'rest',  title: 'Hands off the sticks', desc: () => 'Put the controller down, or hold it without touching either stick, for 3 seconds. This measures stick drift.' },
+  { key: 'circL', title: 'Roll the left stick around the edge', desc: () => 'Push the left stick all the way out and roll it slowly around the rim, two full turns.' },
+  { key: 'circR', title: 'Roll the right stick around the edge', desc: () => 'Same with the right stick: all the way out, two slow turns around the rim.' },
+  { key: 'snap',  title: 'Flick both sticks and let go', desc: () => 'Push a stick to the edge and let it spring back to the middle. Do it 3 times with each stick.' },
+  { key: 'trig',  title: 'Squeeze both triggers', desc: () => `Pull ${gl('aim')} and ${gl('shoot')} all the way in together, then let go. Do it twice.` }
+];
+let CAL = newCal();
+function newCal() {
+  const sn = () => ({ ph: 0, t0: 0, acc: 0, n: 0, res: [] });
+  return { i: 0, t: 0, clock: 0, done: false, note: '', skipped: {},
+    rest: { L: { max: 0, n: 0 }, R: { max: 0, n: 0 }, prev: null },
+    bins: { L: new Array(36).fill(0), R: new Array(36).fill(0) }, ang: { L: 0, R: 0 }, last: { L: null, R: null },
+    dig: { L: { n: 0, d: 0 }, R: { n: 0, d: 0 } },
+    snap: { L: sn(), R: sn() }, trig: { lmax: 0, rmax: 0, ph: 0, t0: 0, rest: [], count: 0, analog: false } };
+}
+function startCalib() { CAL = newCal(); show('calib'); renderCalStep(); }
+function renderCalStep() {
+  const st = CAL_STEPS[CAL.i];
+  document.querySelectorAll('#k-steps li').forEach((li, i) => { li.className = i < CAL.i || CAL.done ? (CAL.skipped[CAL_STEPS[i].key] ? 'done skip' : 'done') : i === CAL.i ? 'active' : ''; });
+  if (CAL.done) {
+    $('#k-eyebrow').textContent = 'Controller check · done';
+    $('#k-title').textContent = 'Controller checked';
+    $('#k-desc').textContent = `Here is what the check found. Your deadzones for training are set from these numbers. Settings will be made for ${gameById(app.game).name}.`;
+    $('#k-barwrap').hidden = true; $('#k-note').hidden = true; $('#k-skiphint').hidden = true;
+    $('#k-ready').hidden = false;
+    $('#k-health').innerHTML = healthChips(calSummary(CAL));
+    focusDefault();
+    return;
+  }
+  $('#k-eyebrow').textContent = `Controller check · step ${CAL.i + 1} of ${CAL_STEPS.length}`;
+  $('#k-title').textContent = st.title; $('#k-desc').textContent = st.desc();
+  $('#k-barwrap').hidden = false; $('#k-note').hidden = false; $('#k-skiphint').hidden = false; $('#k-ready').hidden = true;
+}
+function advanceCal(skipped) {
+  if (skipped) CAL.skipped[CAL_STEPS[CAL.i].key] = true;
+  CAL.i++; CAL.t = 0; CAL.note = '';
+  sfx('tick');
+  if (CAL.i >= CAL_STEPS.length) CAL.done = true;
+  renderCalStep();
+}
+$('#k-skipbtn').onclick = () => { if (!CAL.done) advanceCal(true); };
+function updateCalib(dt) {
+  ambient(dt);
+  if (CAL.done) { drawPadViz($('#calviz'), null); menuNav(() => show('connect'), dt); return; }
+  CAL.clock += dt;
+  const key = CAL_STEPS[CAL.i].key;
+  if (pressed('skip')) { advanceCal(true); return; }
+  if (pressed('back')) { show('connect'); return; }
+  let prog = 0, note = '', vizOpt = null;
+  const mL = Math.hypot(pad.lx, pad.ly), mR = Math.hypot(pad.rx, pad.ry);
+  if (key === 'rest') {
+    const p = CAL.rest.prev;
+    const moving = p && (Math.abs(mL - p[0]) > 0.05 || Math.abs(mR - p[1]) > 0.05);
+    CAL.rest.prev = [mL, mR];
+    if (moving) { CAL.t = 0; CAL.rest.L = { max: 0, n: 0 }; CAL.rest.R = { max: 0, n: 0 }; CAL.note = 'Movement picked up. Keep your thumbs off the sticks.'; }
+    else {
+      CAL.t += dt;
+      CAL.rest.L.max = Math.max(CAL.rest.L.max, mL); CAL.rest.L.n++;
+      CAL.rest.R.max = Math.max(CAL.rest.R.max, mR); CAL.rest.R.n++;
+    }
+    prog = CAL.t / 3; note = CAL.note || `Resting values: left ${mL.toFixed(3)} · right ${mR.toFixed(3)}`;
+    if (CAL.t >= 3) { advanceCal(false); return; }
+  } else if (key === 'circL' || key === 'circR') {
+    const S = key === 'circL' ? 'L' : 'R';
+    const x = S === 'L' ? pad.lx : pad.rx, y = S === 'L' ? pad.ly : pad.ry, m = Math.hypot(x, y);
+    if (m > 0.55) {
+      const a = Math.atan2(y, x), bin = Math.floor((a + Math.PI) / TAU * 36) % 36;
+      CAL.bins[S][bin] = Math.max(CAL.bins[S][bin], m);
+      if (CAL.last[S] !== null) { const d = wrapA(a - CAL.last[S]); if (Math.abs(d) < 0.8) CAL.ang[S] += Math.abs(d); }
+      CAL.last[S] = a;
+      const edge = v => Math.abs(v) < 0.02 || Math.abs(v) > 0.98;
+      CAL.dig[S].n++; if (edge(x) && edge(y)) CAL.dig[S].d++;
+    } else CAL.last[S] = null;
+    const filled = CAL.bins[S].filter(v => v > 0.55).length;
+    const digital = CAL.dig[S].n > 90 && CAL.dig[S].d / CAL.dig[S].n > 0.85;
+    prog = Math.min(filled / 36, CAL.ang[S] / (4 * Math.PI));
+    note = digital ? `This stick only reports 8 directions, so it looks digital. Press the ANALOG or MODE button if your controller has one, or press ${gl('skip')} to skip.`
+      : `${filled} of 36 directions covered · ${(CAL.ang[S] / TAU).toFixed(1)} of 2 turns`;
+    vizOpt = { bins: CAL.bins, only: S };
+    if (filled >= 36 && CAL.ang[S] >= 4 * Math.PI) { advanceCal(false); return; }
+  } else if (key === 'snap') {
+    for (const S of ['L', 'R']) {
+      const s = CAL.snap[S], m = S === 'L' ? mL : mR;
+      if (s.res.length >= 3) continue;
+      if (s.ph === 0) { if (m > 0.9) s.ph = 1; }
+      else if (s.ph === 1) { if (m < 0.4) { s.ph = 2; s.t0 = CAL.clock; s.acc = 0; s.n = 0; } }
+      else {
+        const el = CAL.clock - s.t0;
+        if (m > 0.4) s.ph = 1;
+        else if (el >= 0.25 && el < 0.45) { s.acc += m; s.n++; }
+        else if (el >= 0.45) { s.res.push(s.n ? s.acc / s.n : m); s.ph = 0; sfx('tick'); }
+      }
+    }
+    const nl = CAL.snap.L.res.length, nr = CAL.snap.R.res.length;
+    prog = (Math.min(3, nl) + Math.min(3, nr)) / 6;
+    note = `Left stick ${nl} of 3 · Right stick ${nr} of 3`;
+    if (nl >= 3 && nr >= 3) { advanceCal(false); return; }
+  } else if (key === 'trig') {
+    const T = CAL.trig;
+    T.lmax = Math.max(T.lmax, pad.lt); T.rmax = Math.max(T.rmax, pad.rt);
+    if ((pad.lt > 0.05 && pad.lt < 0.95) || (pad.rt > 0.05 && pad.rt < 0.95)) T.analog = true;
+    if (T.ph === 0) { if (pad.lt > 0.85 && pad.rt > 0.85) T.ph = 1; }
+    else if (T.ph === 1) { if (pad.lt < 0.12 && pad.rt < 0.12) { T.ph = 2; T.t0 = CAL.clock; } }
+    else {
+      const el = CAL.clock - T.t0;
+      if (pad.lt > 0.3 || pad.rt > 0.3) T.ph = 1;
+      else if (el > 0.3) { T.rest.push(Math.max(pad.lt, pad.rt)); T.count++; T.ph = 0; sfx('tick'); }
+    }
+    prog = T.count / 2; note = `Squeezes ${T.count} of 2 · ${gl('aim')} max ${Math.round(T.lmax * 100)}% · ${gl('shoot')} max ${Math.round(T.rmax * 100)}%`;
+    if (T.count >= 2) { advanceCal(false); return; }
+  }
+  $('#k-bar').style.width = (clamp(prog, 0, 1) * 100).toFixed(1) + '%';
+  const nt = $('#k-note'); if (nt.textContent !== note) nt.textContent = note || ' ';
+  drawPadViz($('#calviz'), vizOpt);
+}
+function calSummary(cal) {
+  const side = S => {
+    const drift = cal.rest[S].n ? cal.rest[S].max : 0;
+    const snap = cal.snap[S].res.length ? Math.max(...cal.snap[S].res) : 0;
+    const bins = cal.bins[S].filter(v => v > 0.55);
+    const reach = bins.length >= 30 ? Math.min(1, Math.min(...bins)) : null;
+    const dz = Math.round(clamp(Math.max(drift, snap) * 1.2 + 0.015, 0.02, 0.3) * 100);
+    const outer = reach !== null && reach < 0.97 ? Math.ceil((1 - reach) * 100) : 0;
+    const digital = cal.dig[S].n > 90 && cal.dig[S].d / cal.dig[S].n > 0.85;
+    return { drift, snap, reach, dz, outer, digital };
+  };
+  const T = cal.trig;
+  return { L: side('L'), R: side('R'), trig: { lmax: T.lmax, rmax: T.rmax, rest: T.rest.length ? Math.max(...T.rest) : 0, measured: T.count > 0, analog: T.analog }, skipped: Object.assign({}, cal.skipped) };
+}
+function driftState(v) { return v < 0.03 ? ['s-ok', 'No drift'] : v < 0.08 ? ['s-warn', 'Slight drift'] : ['s-bad', 'Drifting']; }
+function healthChips(s) {
+  const chip = (label, val, st) => `<div class="chip"><span>${esc(label)}</span><b>${esc(val)}</b><span class="state ${st[0]}">${esc(st[1])}</span></div>`;
+  const pct = v => (v * 100).toFixed(1) + '%';
+  const out = [];
+  out.push(chip('Left stick at rest', pct(s.L.drift), driftState(s.L.drift)));
+  out.push(chip('Right stick at rest', pct(s.R.drift), driftState(s.R.drift)));
+  const sn = Math.max(s.L.snap, s.R.snap);
+  out.push(chip('Return to centre', pct(sn), sn < 0.04 ? ['s-ok', 'Snaps back clean'] : sn < 0.1 ? ['s-warn', 'A little sticky'] : ['s-bad', 'Doesn’t centre']));
+  const reach = Math.min(s.L.reach ?? 1, s.R.reach ?? 1);
+  out.push(chip('Weakest edge reach', s.L.reach === null && s.R.reach === null ? 'n/a' : pct(reach), reach >= 0.97 ? ['s-ok', 'Full range'] : reach >= 0.9 ? ['s-warn', 'Slightly short'] : ['s-bad', 'Short range']));
+  if (s.L.digital || s.R.digital) out.push(chip('Stick type', 'Digital', ['s-bad', 'Turn on ANALOG mode']));
+  const trigVal = !s.trig.measured ? 'n/a' : s.trig.analog ? `${Math.round(s.trig.lmax * 100)}% / ${Math.round(s.trig.rmax * 100)}%` : 'On / off';
+  out.push(chip('Triggers', trigVal, !s.trig.measured ? ['s-warn', 'Not checked'] : !s.trig.analog ? ['s-warn', 'Digital triggers'] : Math.min(s.trig.lmax, s.trig.rmax) > 0.95 ? ['s-ok', 'Full travel'] : ['s-warn', 'Not full travel']));
+  out.push(chip('Training deadzones', `L ${s.L.dz}% · R ${s.R.dz}%`, ['s-ok', 'Set from this check']));
+  return out.join('');
+}
+
+/* ---------------- Games and their settings ---------------- */
+// P.hip = look speed, P.ads = red dot / shoulder speed, P.z[k] = speed for each scope; all relative to the training's standard speed (1 = 100%)
+const S = (name, ref, val, note) => ({ name, ref: String(ref), val: String(val), note: note || '' });
+const num = (v, min, max, dec) => { const c = clamp(v, min, max); return dec ? c.toFixed(dec) : String(Math.round(c)); };
+const rel = m => { const d = Math.round((m - 1) * 100); return d === 0 ? 'Keep it' : (d > 0 ? '+' : '−') + Math.abs(d) + '%'; };
+const relEx = (m, base) => { const d = Math.round((m - 1) * 100); return d === 0 ? 'Keep it' : `${rel(m)} (${base} → ${Math.round(base * m)})`; };
+const CUR = 'Your current';
+function commonControls(P, opts = {}) {
+  const rows = [];
+  if (opts.aimAssist !== false) rows.push(S('Aim assist', 'On', 'On', 'Built for controller players. Leave it on.'));
+  rows.push(S('Vibration', 'On', 'Off', 'Shaking throws your aim off and drains wireless controllers faster.'));
+  if (P.trigDz > 0) rows.push(S('Trigger deadzone (if available)', '0', P.trigDz, 'A trigger doesn’t fully return to zero. This stops it firing on its own.'));
+  return rows;
+}
+const GAMES = [
+  { id: 'farlight', name: 'Farlight 84', blurb: 'Camera and firing sensitivity per scope',
+    note: 'Values are percentages on Farlight 84’s sliders. Starting points are common values; yours are tuned from your training.',
+    build(P) {
+      const z = P.z, fr = P.fr, h = P.hip, a = P.ads, rnd = v => num(v, 1, 200) + '%';
+      const views = [
+        ['Standard view', 100 * h, 100 * geo(h, a) * Math.sqrt(fr), 100, 100],
+        ['Shoulder-aim view', 70 * a, 70 * a * fr, 70, 70],
+        ['Red dot', 60 * a, 55 * a * fr, 60, 55],
+        ['2x scope', 45 * z['2x'], 45 * z['2x'] * fr, 45, 45],
+        ['3x scope', 35 * z['3x'], 35 * z['3x'] * Math.sqrt(fr), 35, 35],
+        ['4x scope', 28 * z['4x'], 30 * z['4x'], 28, 30],
+        ['6x scope', 20 * z['6x'], 22 * z['6x'], 20, 22],
+        ['8x scope', 15 * z['8x'], 15 * z['8x'], 15, 15]
+      ];
+      return [
+        { title: 'Camera sensitivity', rows: views.map(v => S(v[0], v[3] + '%', rnd(v[1]))) },
+        { title: 'Firing sensitivity', rows: views.map(v => S(v[0], v[4] + '%', rnd(v[2]))) },
+        { title: 'Skills and vehicles', rows: [S('Tactical skill', '100%', rnd(100 * h)), S('Ultimate', '95%', rnd(95 * h)), S('Vehicle', '60%', rnd(60 * Math.sqrt(h)))] },
+        { title: 'Controls', rows: [S('Deadzone (if available)', '5%', P.dzR + '%', 'Set from your stick check.'), S('Button layout', 'Default', 'Default'), ...commonControls(P)] }
+      ];
+    } },
+  { id: 'apex', name: 'Apex Legends', blurb: 'Look, ADS, per-optic, ALC, deadzones',
+    note: 'Starting points are common controller values, not EA’s defaults. Use the basic settings or Advanced Look Controls, not both.',
+    build(P) {
+      const extraYaw = P.satR > 0.45 ? 150 : P.satR > 0.35 ? 80 : 0, z = P.z, ae = P.adsEff;
+      return [
+        { title: 'Controller', rows: [
+          S('Look Sensitivity', '4', num(4 * P.hip, 1, 8)),
+          S('Look Sensitivity (ADS)', '3', num(3 * ae, 1, 8)),
+          S('Response Curve', 'Classic', P.curve === 'linear' ? 'Linear' : 'Classic', P.curveWhy),
+          S('Look Deadzone', 'Small', P.dzR <= 3 ? 'None' : P.dzR <= 10 ? 'Small' : 'Large', P.dzR <= 3 ? 'Your right stick doesn’t drift. Go back to Small if the camera ever creeps.' : 'Set from your stick check.'),
+          S('Outer Threshold', 'Small', P.outer > 3 ? 'Large' : 'Small'),
+          S('Vibration', 'On', 'Off')
+        ] },
+        { title: 'Per Optic ADS Sensitivity (turn Per Optic on)', rows: [
+          S('1x optics', 'Your ADS value', 'Keep it'),
+          S('2x optics', 'Your ADS value', rel(z['2x'] / ae)),
+          S('3x optics', 'Your ADS value', rel(z['3x'] / ae)),
+          S('4x optics', 'Your ADS value', rel(z['4x'] / ae)),
+          S('6x optics', 'Your ADS value', rel(z['6x'] / ae)),
+          S('8x optics', 'Your ADS value', rel(z['8x'] / ae)),
+          S('10x optics', 'Your ADS value', rel(z['8x'] / ae), 'Uses your 8x result.')
+        ] },
+        { title: 'Advanced Look Controls (optional, turn ALC on)', rows: [
+          S('Custom Look Yaw Speed', '300', num(300 * P.hip, 0, 500)),
+          S('Custom Look Pitch Speed', '220', num(220 * P.hip, 0, 500)),
+          S('Custom Look Turning Extra Yaw', '0', extraYaw, extraYaw ? 'You often held the stick at full tilt, so a turning boost helps.' : ''),
+          S('Custom Look Turning Extra Pitch', '0', '0'),
+          S('Custom Look Turning Ramp-up Time', '0', extraYaw ? '20' : '0'),
+          S('Custom Look Turning Ramp-up Delay', '0', '0'),
+          S('Custom ADS Look Yaw Speed', '130', num(130 * ae, 0, 500)),
+          S('Custom ADS Look Pitch Speed', '110', num(110 * ae, 0, 500)),
+          S('Look Deadzone', '6%', P.dzR + '%'),
+          S('Outer Threshold', '2%', Math.max(1, P.outer) + '%')
+        ] }
+      ];
+    } },
+  { id: 'fortnite', name: 'Fortnite', blurb: 'Look speeds, ADS speeds, deadzones',
+    note: 'Turn Use Advanced Options on to see these. Starting points are common controller values.',
+    build(P) {
+      const boost = P.satR > 0.45 ? 15 : 0, z = P.z;
+      return [
+        { title: 'Advanced options', rows: [
+          S('Use Advanced Options', 'Off', 'On'),
+          S('Look Horizontal Speed', '45%', num(45 * P.hip, 1, 100) + '%'),
+          S('Look Vertical Speed', '45%', num(45 * P.hip, 1, 100) + '%'),
+          S('Turning Horizontal Boost', '0%', boost + '%', boost ? 'You often held the stick at full tilt, so a small boost helps you turn.' : ''),
+          S('Turning Vertical Boost', '0%', '0%'),
+          S('Turning Ramp-up Time', '0.00 s', boost ? '0.15 s' : '0.00 s'),
+          S('ADS Look Horizontal Speed', '12%', num(12 * P.adsEff, 1, 100) + '%'),
+          S('ADS Look Vertical Speed', '12%', num(12 * P.adsEff, 1, 100) + '%'),
+          S('Scope sensitivity (if your version shows it)', CUR, rel(geo(z['2x'], z['3x'], z['4x'], z['6x'], z['8x'])), 'Averaged from your scope training.'),
+          S('Look Input Curve', 'Exponential', P.curve === 'linear' ? 'Linear' : 'Exponential', P.curveWhy)
+        ] },
+        { title: 'Sticks and aim assist', rows: [
+          S('Left Stick Deadzone', '5%', Math.max(3, P.dzL) + '%'),
+          S('Right Stick Deadzone', '5%', Math.max(3, P.dzR) + '%', 'Set from your stick check. Raise it if the camera ever creeps.'),
+          S('Aim Assist Strength', '100%', '100%'),
+          S('Vibration', 'On', 'Off')
+        ] }
+      ];
+    } },
+  { id: 'pubg', name: 'PUBG: Battlegrounds', blurb: 'Camera, ADS and every scope',
+    note: 'PUBG’s controller sliders differ between PC and console, so these are changes from what you use now. The example in brackets assumes a slider at 50.',
+    build(P) {
+      const z = P.z;
+      return [
+        { title: 'Sensitivity', rows: [
+          S('General sensitivity', CUR, relEx(P.hip, 50)),
+          S('Aim sensitivity (over the shoulder)', CUR, relEx(P.ads, 50)),
+          S('ADS sensitivity (red dot, holo)', CUR, relEx(P.adsEff, 50)),
+          S('2x scope', CUR, relEx(z['2x'], 50)),
+          S('3x scope', CUR, relEx(z['3x'], 50)),
+          S('4x scope', CUR, relEx(z['4x'], 50)),
+          S('6x scope', CUR, relEx(z['6x'], 50)),
+          S('8x scope', CUR, relEx(z['8x'], 50)),
+          S('15x scope', CUR, relEx(z['8x'], 50), 'Uses your 8x result.'),
+          S('Vertical sensitivity multiplier', CUR, 'Keep it')
+        ] },
+        { title: 'Controls', rows: [
+          S('Left stick deadzone', '10', P.dzL, 'Set from your stick check. Lower aims faster, higher is steadier.'),
+          S('Right stick deadzone', '10', P.dzR),
+          S('Button layout', 'Type A', 'Type B', 'Lets you hold the aim trigger to aim down sights.'),
+          S('Vibration', 'On', 'Off')
+        ] }
+      ];
+    } },
+  { id: 'cod', name: 'Call of Duty: Warzone & Black Ops 7', blurb: 'Stick sensitivity, ADS zooms, curve, deadzones',
+    note: 'Starting points are common controller values. The same settings apply to Warzone and current Call of Duty multiplayer.',
+    build(P) {
+      const curve = P.curve === 'linear' ? 'Linear' : P.curve === 'steeper' ? 'Standard' : 'Dynamic', z = P.z;
+      return [
+        { title: 'Aim', rows: [
+          S('Horizontal Stick Sensitivity', '7.00', num(7 * P.hip, 1, 20, 2)),
+          S('Vertical Stick Sensitivity', '7.00', num(7 * P.hip, 1, 20, 2)),
+          S('ADS Sensitivity Multiplier (Low Zoom)', '0.85', num(0.85 * geo(P.adsEff, z['2x'], z['3x']) / P.hip, 0.1, 2, 2), 'Red dots, holos and scopes up to about 3x. Multiplies your stick sensitivity.'),
+          S('ADS Sensitivity Multiplier (High Zoom)', '0.80', num(0.8 * geo(z['4x'], z['6x'], z['8x']) / P.hip, 0.1, 2, 2), 'Marksman and sniper scopes.'),
+          S('ADS Sensitivity Transition Timing', 'Gradual', 'Instant'),
+          S('Aim Response Curve Type', 'Dynamic', curve, P.curveWhy)
+        ] },
+        { title: 'Deadzones', rows: [
+          S('Left Stick Min', '5', P.dzL),
+          S('Left Stick Max', '99', '99'),
+          S('Right Stick Min', '5', P.dzR, 'Set from your stick check. Raise it a step at a time if your aim drifts.'),
+          S('Right Stick Max', '99', P.outer > 0 ? String(99 - P.outer) : '99'),
+          S('Left Trigger Deadzone', '0', P.trigDz),
+          S('Right Trigger Deadzone', '0', P.trigDz)
+        ] },
+        { title: 'Other', rows: [
+          S('Aim Assist', 'On', 'On'),
+          S('Aim Assist Type', 'Default', 'Default', 'Try Black Ops if Default feels too sticky.'),
+          S('Vibration', 'On', 'Off'),
+          S('Trigger Effect (PS5)', 'On', 'Off', 'Stiff triggers slow down your shooting.')
+        ] }
+      ];
+    } },
+  { id: 'ow2', name: 'Overwatch 2', blurb: 'Sensitivity, zoom, aim technique, aim assist',
+    note: 'Starting points are common controller values. Overwatch saves these per hero, so set them under All Heroes first.',
+    build(P) {
+      const ease = P.overR > 0.4 ? 30 : P.micro > 4 ? 25 : 20, z = P.z;
+      return [
+        { title: 'Controller', rows: [
+          S('Horizontal Sensitivity', '55', num(55 * P.hip, 1, 100)),
+          S('Vertical Sensitivity', '45', num(45 * P.hip, 1, 100)),
+          S('Aim Technique', 'Linear Ramp', P.hip > 1.15 && P.satR > 0.4 ? 'Exponential Ramp' : 'Linear Ramp'),
+          S('Aim Assist Strength', '100', '100'),
+          S('Aim Ease In', '20', ease, ease > 20 ? 'You overshot targets often, so aim eases in a little more.' : ''),
+          S('Relative Aim Sensitivity While Zoomed', '35%', num(35 * geo(z['2x'], z['3x']) / P.hip, 1, 100) + '%', 'For scoped heroes such as Widowmaker, Ana and Ashe. Based on your 2x and 3x training.'),
+          S('Inner deadzone (if shown)', '0.05', (P.dzR / 100).toFixed(2)),
+          S('Vibration', 'On', 'Off')
+        ] }
+      ];
+    } },
+  { id: 'r6', name: 'Rainbow Six Siege X', blurb: 'Sensitivity, ADS per zoom, deadzone',
+    note: 'Siege’s controller sliders have changed across updates, so these are changes from what you use now. The example assumes a slider at 50.',
+    build(P) {
+      const z = P.z;
+      return [
+        { title: 'Controller', rows: [
+          S('Horizontal sensitivity', CUR, relEx(P.hip, 50)),
+          S('Vertical sensitivity', CUR, relEx(P.hip, 50)),
+          S('ADS sensitivity (1x to 1.5x)', CUR, relEx(P.adsEff, 50)),
+          S('ADS sensitivity (2x to 2.5x)', CUR, relEx(z['2x'], 50)),
+          S('ADS sensitivity (3x)', CUR, relEx(z['3x'], 50)),
+          S('ADS sensitivity (4x and higher)', CUR, relEx(geo(z['4x'], z['6x'], z['8x']), 50)),
+          S('Deadzone', '5', P.dzR, 'Set from your stick check.'),
+          ...commonControls(P)
+        ] }
+      ];
+    } },
+  { id: 'bf6', name: 'Battlefield 6', blurb: 'Aim sensitivity, zoom per optic, deadzones',
+    note: 'Starting points are common controller values. Zoom settings are shown as changes from what you use now.',
+    build(P) {
+      const z = P.z;
+      return [
+        { title: 'Infantry aiming', rows: [
+          S('Infantry Aim Sensitivity', '42', num(42 * P.hip, 1, 100)),
+          S('Zoom sensitivity (1x to 2x optics)', CUR, rel(geo(P.adsEff, z['2x']) / P.hip), 'Relative to your aim sensitivity.'),
+          S('Zoom sensitivity (3x to 4x optics)', CUR, rel(geo(z['3x'], z['4x']) / P.hip)),
+          S('Zoom sensitivity (6x and higher)', CUR, rel(geo(z['6x'], z['8x']) / P.hip)),
+          S('Aim Acceleration', '0', P.satR > 0.45 ? '10' : '0', P.satR > 0.45 ? 'You often held the stick at full tilt. A little acceleration helps you turn.' : 'Keeps your aim speed consistent.')
+        ] },
+        { title: 'Sticks and aim assist', rows: [
+          S('Right stick center deadzone', '2', P.dzR, 'Set from your stick check.'),
+          S('Left stick center deadzone', '2', P.dzL),
+          S('Axial deadzone', '3', '3'),
+          S('Max input threshold', '100', String(100 - P.outer)),
+          S('Aim assist slowdown', '50', '50'),
+          S('Vibration', 'On', 'Off')
+        ] }
+      ];
+    } },
+  { id: 'halo', name: 'Halo Infinite', blurb: 'Look, acceleration, zoom levels, deadzones',
+    note: 'Starting points are common controller values from the Halo community.',
+    build(P) {
+      const accel = clamp(4 + (P.satR > 0.4 ? 1 : 0) - (P.overR > 0.4 ? 1 : 0), 1, 10), z = P.z;
+      return [
+        { title: 'Look', rows: [
+          S('Look Sensitivity (Horizontal)', '6.0', num(6 * P.hip, 1, 10, 1)),
+          S('Look Sensitivity (Vertical)', '6.0', num(6 * P.hip, 1, 10, 1)),
+          S('Look Acceleration', '4', accel)
+        ] },
+        { title: 'Zoom sensitivity', rows: [
+          S('1.4x to 2x', '1.0', num(geo(P.adsEff, z['2x']) / P.hip, 0.1, 3, 1)),
+          S('3x', '1.0', num(z['3x'] / P.hip, 0.1, 3, 1)),
+          S('4x to 5x', '1.0', num(z['4x'] / P.hip, 0.1, 3, 1)),
+          S('7x to 10x', '1.0', num(geo(z['6x'], z['8x']) / P.hip, 0.1, 3, 1))
+        ] },
+        { title: 'Deadzones', rows: [
+          S('Look Center Deadzone', '3.5', P.dzR.toFixed(1), 'Set from your stick check.'),
+          S('Look Max Input Threshold', '15', String(clamp(15 + P.outer, 5, 30))),
+          S('Move Center Deadzone', '3.5', P.dzL.toFixed(1)),
+          S('Vibration', 'On', 'Off')
+        ] }
+      ];
+    } },
+  { id: 'other', name: 'Another game', blurb: 'General settings for any shooter',
+    note: 'Every game uses its own scale, so these are changes from what you use now. Match each line to the closest setting in your game.',
+    build(P) {
+      const z = P.z;
+      return [
+        { title: 'Sensitivity', rows: [
+          S('Look / camera sensitivity', CUR, rel(P.hip)),
+          S('Aim-down-sights (red dot, holo)', CUR, rel(P.adsEff)),
+          S('2x scope', CUR, rel(z['2x'])),
+          S('3x scope', CUR, rel(z['3x'])),
+          S('4x scope', CUR, rel(z['4x'])),
+          S('6x scope', CUR, rel(z['6x'])),
+          S('8x scope and higher', CUR, rel(z['8x'])),
+          S('Turn boost or acceleration', CUR, P.satR > 0.45 ? 'A little more' : 'Off or low'),
+          S('Response curve', 'Default', P.curve === 'linear' ? 'Linear' : P.curve === 'steeper' ? 'Exponential' : 'Default', P.curveWhy)
+        ] },
+        { title: 'Sticks', rows: [
+          S('Right stick deadzone', CUR, P.dzR + '%'),
+          S('Left stick deadzone', CUR, P.dzL + '%'),
+          S('Outer deadzone', CUR, P.outer + '%'),
+          ...commonControls(P)
+        ] }
+      ];
+    } }
+];
+const gameById = id => GAMES.find(x => x.id === id) || GAMES[0];
+
+/* ---------------- Results ---------------- */
+function aggregate(bl) {
+  const a = newBlock({ cat: bl.length ? bl[0].cat : '', dur: 0 });
+  for (const b of bl) for (const k in a) { if (typeof a[k] === 'number' && k !== 'mult' && k !== 'dur' && k !== 'sign') a[k] += b[k]; }
+  a.engs = bl.flatMap(b => b.engs);
+  return a;
+}
+function analyse(blocks, cal) {
+  const sel = f => aggregate(blocks.filter(b => !b.warm && f(b)));
+  const fl = sel(b => b.cat === 'flick'), cq = sel(b => b.cat === 'cqb'), tr = sel(b => b.cat === 'track'), rc = sel(b => b.cat === 'recoil'), sc = sel(b => SCOPE_CATS.includes(b.cat));
+  const M = {};
+  for (const p of TN.ps) M[p.k] = p.m;
+  for (const p of TN.ps) if (p.from && p.tries === 0) M[p.k] = geo(...p.from.map(k => M[k]));
+  const r = rc.sprayKick > 0.03 ? rc.sprayStick / rc.sprayKick : null;
+  let fr = 1;
+  if (r !== null && Math.abs(r - 1) > 0.15) fr = clamp(Math.pow(1 / clamp(r, 0.4, 2), 0.5), 0.85, 1.2);
+  const trackOn = tr.aliveT > 3 ? tr.onT / tr.aliveT : null;
+  const micro = (tr.microRev + sc.microRev) / Math.max(1, tr.microT + sc.microT);
+  const satR = (fl.satT + cq.satT) / Math.max(1, fl.turnT + cq.turnT);
+  const overEng = fl.engs.concat(cq.engs), overR = overEng.length ? overEng.filter(e => e.overs > 0).length / overEng.length : 0.3;
+  let curve = 'default', curveWhy = 'Your stick use looked balanced, so the standard curve suits you.';
+  if (micro > 4 && (trackOn === null || trackOn < 0.45)) { curve = 'steeper'; curveWhy = 'You made lots of tiny back-and-forth corrections. A curve that is gentler near the centre helps.'; }
+  else if (satR > 0.4) { curve = 'linear'; curveWhy = 'You often pushed the stick all the way. A linear curve gives more speed before full tilt.'; }
+  const trigDz = cal.trig.measured && cal.trig.analog && cal.trig.rest > 0.03 ? Math.ceil(cal.trig.rest * 100 + 2) : 0;
+  const P = { M, fr, r, hip: M.hip, ads: M.ads, adsEff: clamp(M.ads * Math.sqrt(fr), 0.5, 1.9),
+    z: { '2x': M['2x'], '3x': M['3x'], '4x': M['4x'], '6x': M['6x'], '8x': M['8x'] }, satR, overR, micro, curve, curveWhy, trackOn,
+    dzL: cal.L.dz, dzR: cal.R.dz, outer: Math.max(cal.L.outer, cal.R.outer), trigDz };
+  return { agg: { fl, cq, tr, rc, sc }, P };
+}
+function computeResults() {
+  const { agg, P } = analyse(G.blocks, G.cal);
+  const game = gameById(app.game);
+  const sections = game.build(P);
+  const all = aggregate(G.blocks.filter(b => !b.warm));
+  const cal = G.cal, fl = agg.fl, sc = agg.sc;
+  const ttfh = fl.engs.length ? fl.engs.reduce((s, e) => s + e.t, 0) / fl.engs.length : null;
+  const scopeAcc = sc.scopeShots ? sc.scopeHits / sc.scopeShots : null;
+  const ins = [];
+  const pc = v => Math.round(v * 100) + '%';
+  const lockedN = TN.ps.filter(p => p.locked).length;
+  ins.push([lockedN === TN.ps.length ? 'good' : '', lockedN === TN.ps.length ? `All ${TN.ps.length} sensitivities locked in.` : `${lockedN} of ${TN.ps.length} sensitivities locked in. The rest are the best guess from the rounds played.`]);
+  if (agg.fl.engs.length + agg.cq.engs.length > 0) {
+    const facts = `You went past ${pc(P.overR)} of the targets you turned to and had the right stick at full tilt for ${pc(P.satR)} of your turns.`;
+    ins.push([Math.abs(P.hip - 1) < 0.03 ? 'good' : '', P.hip > 1.03 ? `${facts} Tuning settled on faster turning: look speed ${pc(P.hip)}.`
+      : P.hip < 0.97 ? `${facts} Tuning settled on slower, steadier turning: look speed ${pc(P.hip)}.` : `${facts} The standard look speed suits you.`]);
+  }
+  if (P.r !== null) {
+    const what = game.id === 'farlight' ? 'Firing sensitivity' : 'Aim-down-sights sensitivity';
+    if (P.r < 0.85) ins.push(['', `You pulled down against ${pc(P.r)} of the recoil, so the spray climbed. ${what} is up so the same pull covers more of the kick.`]);
+    else if (P.r > 1.15) ins.push(['', `You pulled down ${pc(P.r)} as hard as the recoil needed, so the spray dropped low. ${what} is down a little.`]);
+    else ins.push(['good', `Your recoil control was on point: you countered ${pc(P.r)} of the kick.`]);
+  }
+  if (P.trackOn !== null) ins.push([P.trackOn > 0.5 ? 'good' : '', `You kept the crosshair on the strafing target ${pc(P.trackOn)} of the time.${P.trackOn < 0.4 ? ' Practise tracking in your game’s firing range with these settings.' : ''}`]);
+  if (scopeAcc !== null) {
+    const zs = ['2x', '3x', '4x', '6x', '8x'].map(k => P.z[k]);
+    const trend = zs[4] < zs[0] * 0.9 ? ' Your high-zoom scopes came out slower than your low-zoom ones, which keeps long shots steady.' : zs[4] > zs[0] * 1.1 ? ' Your high-zoom scopes came out faster than your low-zoom ones, so you can follow moving targets at range.' : '';
+    ins.push([scopeAcc > 0.5 ? 'good' : '', `You hit ${pc(scopeAcc)} of scoped shots.${trend}`]);
+  }
+  const worst = Math.max(cal.L.drift, cal.R.drift);
+  if (worst >= 0.03) ins.push(['', `Your controller drifts ${pc(worst)} at rest. The deadzones here hide it. If it gets worse, clean or replace the stick.`]);
+  if (cal.L.digital || cal.R.digital) ins.push(['', 'One stick looked digital during the check. Switch on ANALOG mode, then train again for accurate results.']);
+  const info = G.padInfo || pad.info || identify(G.padId || '', '');
+  return { when: new Date().toISOString(), game: game.id, gameName: game.name, gameNote: game.note, padModel: info.model, clone: info.clone, mode: app.mode, sections, ins, cal,
+    tuning: TN.ps.slice().sort((a, b) => PARAM_ORDER.indexOf(a.k) - PARAM_ORDER.indexOf(b.k)).map(p => ({ k: p.k, name: p.name, m: P.M[p.k], hist: p.hist.slice(), locked: p.locked, tries: p.tries })),
+    stats: { kills: all.kills, acc: all.shots ? all.hits / all.shots : 0, head: all.hits ? all.heads / all.hits : 0, ttfh, trackOn: P.trackOn, recoil: P.r, scopeAcc,
+      rounds: G.blocks.filter(b => !b.warm && b.playT >= 3).length, minutes: TN.clock / 60 } };
+}
+function settingsText(res) {
+  const L = [`${res.gameName} controller settings (Controller Aim Tuner, ${res.padModel})`, ''];
+  for (const sec of res.sections) { L.push(sec.title); for (const r of sec.rows) L.push(`  ${r.name}: ${r.val}`); L.push(''); }
+  return L.join('\n').trim();
+}
+function deltaTag(val, ref) {
+  const a = parseFloat(val), b = parseFloat(ref);
+  if (!isFinite(a) || !isFinite(b) || /[a-z]/i.test(ref.replace(/%|s$/g, ''))) return '';
+  const d = a - b, dec = (val.split('.')[1] || '').replace(/\D/g, '').length;
+  if (Math.abs(d) < Math.pow(10, -dec) / 2) return '<small>same</small>';
+  return `<small class="${d > 0 ? 'up' : 'down'}">${d > 0 ? '+' : '−'}${Math.abs(d).toFixed(dec)}</small>`;
+}
+function sparkline(hist) {
+  const pts = hist.length ? hist : [1];
+  const lo = Math.min(0.8, ...pts), hi = Math.max(1.25, ...pts), Wd = 220, Ht = 44;
+  const x = i => pts.length < 2 ? Wd / 2 : 8 + i * (Wd - 16) / (pts.length - 1);
+  const y = v => Ht - 6 - (Math.log(v) - Math.log(lo)) / (Math.log(hi) - Math.log(lo)) * (Ht - 12);
+  const poly = pts.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+  const last = pts.length - 1;
+  return `<svg class="spark" viewBox="0 0 ${Wd} ${Ht}" role="img" aria-label="Value after each pair of tries: ${pts.map(v => Math.round(v * 100) + '%').join(', ')}">
+    <line x1="0" x2="${Wd}" y1="${y(1).toFixed(1)}" y2="${y(1).toFixed(1)}" style="stroke:var(--line);stroke-width:1;stroke-dasharray:3 3"/>
+    <polyline points="${poly}" style="fill:none;stroke:var(--sun);stroke-width:2"/>
+    ${pts.map((v, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="${i === last ? 4 : 2.5}" style="fill:${i === last ? 'var(--sun-soft)' : 'var(--sun)'}"/>`).join('')}
+  </svg>`;
+}
+function renderResults(res) {
+  const when = new Date(res.when);
+  const s = res.stats, pc = v => Math.round(v * 100) + '%';
+  const secHtml = res.sections.map(sec => `
+    <section class="card">
+      <h3>${esc(sec.title)}</h3>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Setting</th><th>Starting point</th><th>Yours</th></tr></thead>
+        <tbody>${sec.rows.map(r => `<tr><td class="nm">${esc(r.name)}${r.note ? `<span class="note">${esc(r.note)}</span>` : ''}</td><td class="ref">${esc(r.ref)}</td><td class="v">${esc(r.val)}${deltaTag(r.val, r.ref)}</td></tr>`).join('')}</tbody>
+      </table></div>
+    </section>`).join('');
+  const tuneHtml = res.tuning.map(t => {
+    const n = `${t.tries} ${t.tries === 1 ? 'try' : 'tries'}`;
+    const status = t.locked ? `<span class="lock">Found after ${n}</span>` : t.tries ? `<span>Best guess after ${n}</span>` : '<span>Estimated from the scopes either side</span>';
+    return `<div class="tune"><div class="tn">${esc(t.name)}${status}</div>${sparkline(t.hist)}<div class="pick">${Math.round(t.m * 100)}%<span>of standard</span></div></div>`;
+  }).join('');
+  $('#r-sheet').innerHTML = `
+    <header class="r-head">
+      <div class="eyebrow">${esc(res.padModel)}${res.clone ? ' · third-party or clone' : ''} · ${esc(when.toLocaleDateString())} · ${mmss(s.minutes * 60)} of training</div>
+      <h1>Your ${esc(res.gameName)} settings</h1>
+      <p>Tuned over ${s.rounds} rounds.${esc(res.gameNote)} Enter them, then play a few rounds in the game's practice mode. If a value still feels off, nudge it a step at a time.</p>
+      <div class="row">
+        <button class="btn" id="r-copy" data-nav data-nav-default>Copy settings</button>
+        <button class="btn ghost" id="r-again" data-nav>Train again</button>
+        <button class="btn ghost" id="r-other" data-nav>Settings for another game</button>
+      </div>
+    </header>
+    ${secHtml}
+    <section class="card"><h3>How your sensitivities were tuned</h3>
+      <p class="small">Each line shows the value after every pair of tries. The dashed line is the standard speed. A setting locks in once its changes get small.</p>
+      <div class="tunes">${tuneHtml}</div>
+    </section>
+    <div class="two">
+      <section class="card"><h3>What the training found</h3>
+        <ul class="insights">${res.ins.map(([cls, t]) => `<li class="${cls}">${esc(t)}</li>`).join('')}</ul>
+      </section>
+      <section class="card"><h3>Controller health</h3><div class="health">${healthChips(res.cal)}</div></section>
+    </div>
+    <section class="card"><h3>Your round stats</h3>
+      <div class="stats">
+        <div class="stat"><b>${s.kills}</b><span>Kills</span></div>
+        <div class="stat"><b>${pc(s.acc)}</b><span>Accuracy</span></div>
+        <div class="stat"><b>${pc(s.head)}</b><span>Headshot hits</span></div>
+        <div class="stat"><b>${s.scopeAcc === null ? '—' : pc(s.scopeAcc)}</b><span>Scoped hits</span></div>
+        <div class="stat"><b>${s.ttfh === null ? '—' : s.ttfh.toFixed(2) + 's'}</b><span>Time to first hit</span></div>
+        <div class="stat"><b>${s.trackOn === null ? '—' : pc(s.trackOn)}</b><span>Time on target</span></div>
+        <div class="stat"><b>${s.recoil === null ? '—' : pc(s.recoil)}</b><span>Recoil countered</span></div>
+      </div>
+    </section>
+    <p class="small">Menu names change between game updates. If a setting here isn't in your game, skip it.</p>`;
+  $('#r-copy').onclick = () => {
+    const txt = settingsText(res);
+    try { navigator.clipboard.writeText(txt).then(() => toast('Settings copied'), () => fallbackCopy(txt)); } catch (e) { fallbackCopy(txt); }
+  };
+  $('#r-again').onclick = () => show('connect');
+  $('#r-other').onclick = () => { show('connect'); const el = document.querySelector('#c-games .game[aria-pressed="true"]'); if (el) el.focus(); toast('Pick a game, then train for it'); };
+}
+function fallbackCopy(txt) {
+  const ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  let ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+  ta.remove(); toast(ok ? 'Settings copied' : 'Copy blocked. Select the table and copy it by hand.');
+}
+function finish() {
+  if (G.cur && !G.cur.done) { G.cur.done = true; if (!G.cur.warm) TN.elapsed += G.cur.playT; }
+  const res = computeResults();
+  store.set(LAST_KEY, res);
+  $('#c-last').hidden = false;
+  toast(TN.ps.every(p => p.locked) ? `All settings found in ${mmss(TN.clock)}` : `Time's up after ${mmss(TN.clock)}. Unlocked settings use their best value so far.`);
+  renderResults(res);
+  show('results');
+  $('#scr-results').scrollTop = 0;
+}
+
+/* ---------------- Screens + controller menu navigation ---------------- */
+function show(id) {
+  for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== 'scr-' + id;
+  app.screen = id; document.body.classList.toggle('playing', id === 'game');
+  if (id !== 'game') focusDefault();
+}
+function navItems() {
+  const scr = document.querySelector('.screen:not([hidden])');
+  return scr ? [...scr.querySelectorAll('[data-nav]')].filter(el => el.offsetParent !== null) : [];
+}
+function focusDefault() {
+  requestAnimationFrame(() => {
+    const items = navItems(); if (!items.length) return;
+    if (items.includes(document.activeElement)) return;
+    const d = items.find(el => el.hasAttribute('data-nav-default')) || items[0];
+    d.focus({ preventScroll: true });
+  });
+}
+function navMove(dx, dy) {
+  const items = navItems(); if (!items.length) return;
+  document.body.classList.add('padnav');
+  const cur = document.activeElement;
+  if (!items.includes(cur)) { items[0].focus(); return; }
+  const r = cur.getBoundingClientRect();
+  let best = null, bs = 1e9;
+  for (const el of items) {
+    if (el === cur) continue;
+    const q = el.getBoundingClientRect();
+    // gap between the two boxes in the pressed direction, and how far apart they sit across it
+    const along = dx > 0 ? q.left - r.right : dx < 0 ? r.left - q.right : dy > 0 ? q.top - r.bottom : r.top - q.bottom;
+    const perp = dx ? Math.max(0, Math.max(q.top, r.top) - Math.min(q.bottom, r.bottom)) : Math.max(0, Math.max(q.left, r.left) - Math.min(q.right, r.right));
+    if (along < -2) continue;
+    const score = along + perp * 3;
+    if (score < bs) { bs = score; best = el; }
+  }
+  if (best) { best.focus(); best.scrollIntoView({ block: 'nearest' }); }
+}
+addEventListener('mousemove', () => document.body.classList.remove('padnav'));
+let navHold = 0, navDir = '';
+function menuNav(onBack, dt = 0.016) {
+  let dir = '';
+  if (pad.act.up || pad.ly < -0.6) dir = 'u'; else if (pad.act.down || pad.ly > 0.6) dir = 'd';
+  else if (pad.act.left || pad.lx < -0.6) dir = 'l'; else if (pad.act.right || pad.lx > 0.6) dir = 'r';
+  if (dir && (dir !== navDir || navHold <= 0)) {
+    navMove(dir === 'l' ? -1 : dir === 'r' ? 1 : 0, dir === 'u' ? -1 : dir === 'd' ? 1 : 0);
+    navHold = dir !== navDir ? 0.4 : 0.15;
+  }
+  navDir = dir; navHold -= dt;
+  if (pressed('confirm')) { const el = document.activeElement; if (navItems().includes(el)) { document.body.classList.add('padnav'); el.click(); } }
+  else if (pressed('back') && onBack) onBack();
+}
+
+/* ---------------- Pause ---------------- */
+function pauseGame(msg) { G.paused = true; $('#p-msg').textContent = msg; show('pause'); }
+function resumeGame() { if (!pad.connected) return; G.paused = false; show('game'); }
+function updatePause(dt) {
+  drawGame();
+  if (pressed('pause')) { resumeGame(); return; }
+  if (pressed('skip')) { finish(); return; }
+  menuNav(resumeGame, dt);
+}
+$('#p-resume').onclick = resumeGame;
+$('#p-end').onclick = () => finish();
+$('#p-quit').onclick = () => show('connect');
+document.addEventListener('visibilitychange', () => { if (document.hidden && app.screen === 'game') pauseGame('Paused because you switched away.'); });
+
+/* ---------------- Connect screen ---------------- */
+$('#c-games').innerHTML = GAMES.map(gm => `<button class="game" data-nav data-game="${gm.id}" aria-pressed="${gm.id === app.game}"><b>${esc(gm.name)}</b><span>${esc(gm.blurb)}</span></button>`).join('');
+function setGame(id) { app.game = id; store.set(GAME_KEY, id); document.querySelectorAll('.game').forEach(b => b.setAttribute('aria-pressed', b.dataset.game === id)); }
+document.querySelectorAll('.game').forEach(b => b.onclick = () => setGame(b.dataset.game));
+$('#c-start').onclick = () => { if (pad.connected) startCalib(); };
+$('#c-setup').onclick = () => { if (pad.connected) startWizard(); };
+$('#c-remap').onclick = () => { if (pad.connected) startWizard(); };
+$('#k-go').onclick = () => startGame();
+$('#c-last').onclick = () => { const r = store.get(LAST_KEY); if (r && r.sections && r.tuning) { renderResults(r); show('results'); } };
+if ((store.get(LAST_KEY) || {}).tuning) $('#c-last').hidden = false;
+let connState = '';
+function updateConnect(dt) {
+  ambient(dt);
+  const st = pad.blocked ? 'blocked' : pad.connected ? 'on' : 'off';
+  if (st !== connState) {
+    connState = st;
+    const pill = $('#c-pill');
+    pill.className = 'pill' + (st === 'on' ? ' on' : st === 'off' ? ' wait' : '');
+    $('#c-blocked').hidden = st !== 'blocked';
+    $('#c-setup-area').hidden = st !== 'on';
+    const info = pad.info;
+    $('#c-custom').hidden = !(st === 'on' && info && !info.standard && !pad.custom);
+    $('#c-onestick').hidden = !(st === 'on' && pad.nAxes > 0 && pad.nAxes < 4);
+    $('#c-layout').hidden = st !== 'on';
+    $('#c-clone').hidden = !(st === 'on' && info && info.clone);
+    if (st === 'on') {
+      $('#c-pill-text').textContent = info.model + ' connected';
+      $('#c-layout').textContent = pad.custom ? 'Layout: your saved setup' : info.standard ? 'Layout: standard' : 'Layout: unknown';
+      $('#c-title').textContent = 'Controller found';
+      $('#c-sub').textContent = 'Move the sticks to see them below. Then pick your game and how thorough the tuning should be. First comes a one-minute controller check, then training.';
+      sfx('tick');
+      focusDefault();
+    } else if (st === 'off') {
+      $('#c-pill-text').textContent = 'Waiting for a controller';
+      $('#c-title').textContent = 'Press any button on your controller';
+      $('#c-sub').textContent = 'Connect it by Bluetooth or USB first. Browsers only show a controller to a page after you press one of its buttons. PS3 controllers on Windows need their driver installed first.';
+    } else {
+      $('#c-pill-text').textContent = 'Controller access blocked';
+      $('#c-blocked-text').textContent = pad.blocked === 'unsupported'
+        ? 'This browser has no controller support. Open the page in Microsoft Edge or Google Chrome.'
+        : 'Your browser blocked controller access in this view. Open the page directly in Microsoft Edge or Google Chrome.';
+    }
+  }
+  drawPadViz($('#padviz'), null);
+  if (pad.connected && pad.age > 0.5) menuNav(null, dt);
+}
+function updateResults(dt) { ambient(dt); menuNav(() => show('connect'), dt); }
+
+/* ---------------- Main loop ---------------- */
+let lastTs = 0;
+function frame(ts) {
+  const dt = Math.min(0.05, Math.max(0, (ts - (lastTs || ts)) / 1000)); lastTs = ts;
+  readPad(dt);
+  if (pressed('confirm')) audio();
+  if (toastT > 0) { toastT -= dt; if (toastT <= 0) $('#toast').hidden = true; }
+  if (app.screen === 'game') {
+    if (!pad.connected) pauseGame('Your controller disconnected. Reconnect it and press resume to carry on.');
+    else { updateGame(dt); if (app.screen === 'game') drawGame(); }
+  }
+  else if (app.screen === 'pause') updatePause(dt);
+  else if (app.screen === 'calib') updateCalib(dt);
+  else if (app.screen === 'map') updateWizard(dt);
+  else if (app.screen === 'results') updateResults(dt);
+  else updateConnect(dt);
+  requestAnimationFrame(frame);
+}
+refreshGlyphs();
+requestAnimationFrame(frame);
+window.__tuner = { G, pad, cam, get CAL() { return CAL; }, get WZ() { return WZ; }, get TN() { return TN; }, startGame, finish, computeResults, analyse, show, app, GAMES, setGame, identify };
+})();
+</script>
+
+</body>
+</html>

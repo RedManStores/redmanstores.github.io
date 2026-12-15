@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<title>Iten Standard</title>
+<meta name="description" content="Sample online shop: colour your own running shoe, pick a size and add it to the bag.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&family=Albert+Sans:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light;--up:#ff5a1f;--sole:#ffffff;--swoop:#1a1aff;--lace:#e6ff3a;--ink:#0a0a14;--bg:#dfe6ee}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Albert Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Anybody,Impact,sans-serif;font-stretch:150%;font-weight:900;line-height:.88;margin:0;letter-spacing:-.03em}button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px solid #1a1aff;outline-offset:3px}
+.lab{min-height:calc(100vh - 44px);display:grid;grid-template-rows:auto 1fr auto;position:relative;overflow:hidden;background:var(--bg)}
+.hd{display:flex;justify-content:space-between;align-items:center;padding:16px max(3vw,16px);font-weight:700}.hd button{border:2px solid;border-radius:999px;background:none;min-height:46px;padding:4px 20px;font-weight:700}
+.st{position:relative;display:grid;place-items:center;min-height:380px}.st h1{position:absolute;inset:0 0 auto;text-align:center;font-size:13.6vw;white-space:nowrap;color:#fff;user-select:none}
+.st svg{position:relative;width:min(980px,86vw);max-height:56vh;margin-top:clamp(40px,9vw,150px);cursor:grab;touch-action:pan-y}.hit{cursor:pointer}.hit.on{stroke:#0a0a14;stroke-width:5;stroke-dasharray:12 8}
+.ct{display:grid;grid-template-columns:auto 1fr auto;gap:14px 30px;align-items:center;background:#fff;padding:18px max(3vw,16px)}.pt,.sw,.sz{display:flex;flex-wrap:wrap;gap:8px}.pt button,.sz button{border:2px solid;background:#fff;border-radius:8px;min-height:46px;padding:4px 14px;font-weight:700}.pt [aria-pressed=true],.sz [aria-pressed=true]{background:var(--ink);color:#fff}
+.sw button{width:46px;height:46px;border-radius:50%;border:2px solid #0a0a1433;background:var(--c)}.sw [aria-pressed=true]{box-shadow:0 0 0 3px #fff inset;border:3px solid var(--ink)}
+.sz{grid-column:1/3}.add{border:0;background:#1a1aff;color:#fff;border-radius:999px;min-height:56px;padding:6px 30px;font-weight:700;font-size:18px;grid-row:1/3;grid-column:3}
+.km{background:var(--ink);color:#fff;padding:60px 0 50px}.km h2{font-size:clamp(34px,7vw,104px);padding-inline:max(3vw,16px)}.run{display:flex;gap:0;overflow-x:auto;margin-top:34px;padding-inline:max(3vw,16px);scroll-snap-type:x proximity;scrollbar-color:#e6ff3a #0000}
+.run article{flex:none;width:min(400px,82vw);scroll-snap-align:center;border-top:8px solid #e6ff3a;padding:18px 34px 20px 0;position:relative}.run article::before{content:"";position:absolute;top:-17px;left:0;width:26px;height:26px;border-radius:50%;background:#ff5a1f}.run b{font:900 64px/1 Anybody;display:block;color:#e6ff3a}.run p{margin:10px 0 0}
+.spec{display:grid;grid-template-columns:repeat(4,1fr)}.spec div{padding:34px max(2vw,16px);background:#e6ff3a}.spec div:nth-child(2){background:#ff5a1f}.spec div:nth-child(3){background:#fff}.spec div:nth-child(4){background:#8f9bff}.spec b{font:900 clamp(40px,5vw,74px)/1 Anybody;display:block}
+dialog{border:0;border-radius:20px;padding:26px;width:min(440px,92vw);margin:auto;color:var(--ink);background:#fff}dialog::backdrop{background:#0a0a14aa}dialog h2{font-size:34px;margin-bottom:12px}.li{display:grid;grid-template-columns:92px 1fr auto;gap:12px;align-items:center;border-top:2px solid;padding:10px 0}.li button,.x{border:2px solid;background:#fff;border-radius:999px;min-height:44px;padding:2px 14px;font-weight:700}.x{width:100%;margin-top:10px;background:#1a1aff;color:#fff;border:0}
+@media(max-width:820px){.ct{grid-template-columns:minmax(0,1fr)}.sz,.add{grid-column:1;grid-row:auto}.spec{grid-template-columns:1fr 1fr}.st{min-height:300px}}
+</style>
+</head>
+<body>
+<section class="lab"><div class="hd"><span>Iten Standard</span><button id="bag">Bag (0)</button></div>
+<div class="st"><h1>2,400 m</h1><svg viewBox="0 0 1000 520" id="shoe" role="img" aria-label="Running shoe in your colours">
+<ellipse cx="510" cy="470" rx="420" ry="26" fill="#0a0a14" opacity=".22"/><g id="sh">
+<path class="hit" data-k="sole" d="M78 380c-10 46 10 74 60 78 220 14 520 14 700-6 66-8 112-40 104-78-30 12-90 18-150 14-240-10-480 10-714-8z" fill="var(--sole)"/><path d="M96 430c210 30 560 30 830-16-12 22-44 34-88 38-180 20-480 20-700 6-22-2-36-12-42-28z" fill="#0a0a14" opacity=".14"/><path d="M130 456l14 16h40l10-12M250 464l12 14h46l10-12M380 468l12 14h48l10-13M520 468l12 14h48l10-14M660 462l12 13h46l8-17M790 450l14 12h40l4-18" fill="#0a0a14"/>
+<path class="hit" data-k="up" d="M92 384C70 300 96 190 138 108c30-22 70-10 84 24 30 60 90 78 152 44 24-16 40-40 60-50 60 60 150 128 260 168 110 36 230 40 248 80-60 22-200 20-360 14-200-6-330 8-490-4z" fill="var(--up)"/>
+<path d="M92 384C70 300 96 190 138 108c10-8 22-12 34-11-38 92-44 190-12 290z" fill="#0a0a14" opacity=".2"/><path d="M694 294c110 36 230 40 248 80-40 14-110 18-196 18 4-40-14-72-52-98z" fill="#0a0a14" opacity=".13"/><path d="M222 132c30 60 90 78 152 44l14 18c-70 44-150 18-182-44z" fill="#0a0a14" opacity=".35"/>
+<path class="hit" data-k="swoop" d="M176 372c60-110 190-130 300-60 60 38 120 58 190 60-40 12-110 14-160-8-110-50-220-50-280 12z" fill="var(--swoop)"/>
+<g class="hit" data-k="lace" fill="none" stroke="var(--lace)" stroke-width="17" stroke-linecap="round"><path d="M400 190l62-32M438 222l62-36M480 250l60-38M524 276l58-40M570 298l56-38"/><path d="M424 150c-40-50-90-30-60 6s60 10 60-6c20-50 80-50 64-12s-50 24-64 12z" stroke-width="11"/></g>
+<path d="M138 108c-8-40 6-66 30-70 10 18 4 50 4 59" fill="var(--swoop)"/><path d="M260 330q8 4 16 0M300 310q8 4 16 0" stroke="#fff" opacity="0"/><text x="742" y="352" font-family="Anybody,Impact" font-weight="900" font-size="30" fill="#0a0a14" opacity=".75" transform="rotate(8 742 352)">ITEN</text></g></svg></div>
+<div class="ct"><div class="pt" id="pt"></div><div class="sw" id="sw"></div><div class="sz" id="sz"></div><button class="add" id="add"></button></div></section>
+<section class="km"><h2>The story, by the kilometre</h2><div class="run" id="run" tabindex="0" aria-label="Story, scroll sideways"></div></section>
+<section class="spec"><div><b>214 g</b>Lighter than a full mug of tea.</div><div><b>8 mm</b>Drop from heel to toe.</div><div><b>900 km</b>Tested on red dirt before anybody is allowed to buy it.</div><div><b>1 free</b>New sole every year, if you bring the old one back dirty.</div></section>
+<dialog id="dlg"><h2>Your bag</h2><div id="its"></div><p id="tot"></p><button class="x" id="cl">Keep looking</button></dialog>
+<script src="../ribbon.js" data-name="Iten Standard shoe shop"></script>
+<script>
+{
+const $=i=>document.getElementById(i),K={up:'Upper',swoop:'Stripe',sole:'Sole',lace:'Laces'},C=[['#ff5a1f','Orange'],['#1a1aff','Blue'],['#e6ff3a','Lime'],['#ffffff','White'],['#0a0a14','Black'],['#ff4f93','Pink'],['#00a884','Green'],['#8b2fd6','Purple']];let part='up',size=42,bag=[],col={up:'#ff5a1f',swoop:'#1a1aff',sole:'#ffffff',lace:'#e6ff3a'};
+$('pt').innerHTML=Object.entries(K).map(([k,n])=>`<button data-k="${k}">${n}</button>`).join('');$('sw').innerHTML=C.map(c=>`<button style="--c:${c[0]}" data-c="${c[0]}" aria-label="${c[1]}"></button>`).join('');$('sz').innerHTML=[38,39,40,41,42,43,44,45].map(s=>`<button data-s="${s}" ${s===39?'disabled style="opacity:.35;cursor:default"':''}>${s}</button>`).join('');
+const price=()=>8900+(new Set(Object.values(col)).size>3?600:0),kes=n=>'KES '+n.toLocaleString('en-KE');
+function draw(){for(const k in col)document.documentElement.style.setProperty('--'+k,col[k]);document.querySelectorAll('.hit').forEach(h=>h.classList.toggle('on',h.dataset.k===part&&part!=='lace'));$('pt').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===part));$('sw').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===col[part]));$('sz').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===size));$('add').textContent=`Add size ${size}, ${kes(price())}`;$('bag').textContent=`Bag (${bag.length})`}
+$('pt').onclick=e=>{if(e.target.dataset.k){part=e.target.dataset.k;draw()}};$('shoe').onclick=e=>{const h=e.target.closest('.hit');if(h){part=h.dataset.k;draw()}};$('sw').onclick=e=>{if(e.target.dataset.c){col[part]=e.target.dataset.c;draw()}};$('sz').onclick=e=>{if(e.target.dataset.s&&!e.target.disabled){size=+e.target.dataset.s;draw()}};
+$('shoe').onpointermove=e=>{const r=$('shoe').getBoundingClientRect();$('sh').setAttribute('transform',`rotate(${((e.clientX-r.left)/r.width-.5)*7} 500 300) translate(0 ${-((e.clientY-r.top)/r.height-.5)*12})`)};$('shoe').onpointerleave=()=>$('sh').removeAttribute('transform');
+const open=()=>{$('its').innerHTML=bag.map((b,i)=>`<div class="li"><svg viewBox="60 30 900 450" style="--up:${b.up};--swoop:${b.swoop};--sole:${b.sole};--lace:${b.lace}">${$('sh').innerHTML}</svg><span>Size ${b.size}<br>${kes(b.p)}</span><button data-i="${i}" aria-label="Remove">Remove</button></div>`).join('')||'<p>Nothing yet. Colour a shoe first.</p>';$('tot').textContent=bag.length?`Total ${kes(bag.reduce((a,b)=>a+b.p,0))}`:'';if(!$('dlg').open)$('dlg').showModal()};
+$('add').onclick=()=>{bag.push({...col,size,p:price()});draw();open()};$('bag').onclick=open;$('cl').onclick=()=>$('dlg').close();$('its').onclick=e=>{const i=e.target.dataset.i;if(i!==undefined){bag.splice(i,1);draw();open()}};
+$('run').innerHTML=[[0,'Jepkosgei ran to school and back, ten kilometres a day, in her brother’s shoes. He is taller. She stuffed the toes with maize husks.'],[5,'By fifteen she was winning races in shoes with no name on them. Reporters asked what brand they were. She said: borrowed.'],[12,'She retired with two knees, one medal and a notebook full of drawings of soles. The factory told her the drawings were interesting, which means no.'],[21,'So she bought a sewing machine, a glue pot and forty metres of mesh, and made nine pairs. Her training group wore them until they fell apart. Then she fixed why.'],[42,'Version eleven did not fall apart. Every pair still goes up the same hill on somebody’s feet before it goes in a box.']].map(q=>`<article><b>${q[0]} km</b><p>${q[1]}</p></article>`).join('');draw();
+}
+</script>
+</body></html>

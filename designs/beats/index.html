@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<title>Kanga Radio</title>
+<meta name="description" content="Sample music website: a kanga cloth you can play as a drum machine, and a band story told on cassettes.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Archivo:wdth,wght@75..100,400..800&display=swap">
+<style>
+:root{color-scheme:dark;--red:#d4111f;--ink:#12060a;--white:#fff7ea;--gold:#ffb800}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--red);color:var(--white);font:17px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Shrikhand,Georgia,serif;font-weight:400;line-height:1;margin:0}
+button,input{font:inherit}:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
+/* the page is one kanga: border, field, saying */
+.kanga{margin:clamp(8px,1.6vw,20px);border:clamp(26px,5vw,62px) solid var(--ink);border-image:none;position:relative;background:var(--red);text-align:center;padding:clamp(18px,3vw,40px) clamp(10px,3vw,40px)}
+.kanga::before{content:"";position:absolute;inset:calc(-1*clamp(26px,5vw,62px));padding:clamp(26px,5vw,62px);background:radial-gradient(circle at 50% 50%,var(--white) 22%,#0000 24%) 0 0/clamp(26px,5vw,62px) clamp(26px,5vw,62px),radial-gradient(circle at 0 50%,var(--gold) 12%,#0000 14%) 0 0/clamp(26px,5vw,62px) clamp(26px,5vw,62px);-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none}
+.kanga h1{font-size:clamp(46px,9vw,124px)}.kanga>p{font-size:19px;margin:10px auto 22px;max-width:44ch}
+.pad{display:grid;gap:6px;max-width:1040px;margin:auto}.rw{display:grid;grid-template-columns:86px repeat(16,minmax(0,1fr));gap:4px;align-items:center}.rw>span{text-align:left;font-weight:700}
+.rw button{aspect-ratio:1;border:0;background:var(--ink);cursor:pointer;padding:0;border-radius:50%}.rw button:nth-child(8n+6),.rw button:nth-child(8n+7),.rw button:nth-child(8n+8),.rw button:nth-child(8n+9){background:#5c0910}
+.rw button[aria-pressed=true]{background:var(--white);border-radius:12%;transform:rotate(45deg) scale(.78)}.rw button.now{box-shadow:0 0 0 3px var(--gold)}
+.ctl{display:flex;flex-wrap:wrap;gap:12px 18px;justify-content:center;align-items:center;margin-top:24px}.ctl button{border:0;border-radius:999px;min-height:50px;padding:6px 26px;font-weight:800;cursor:pointer;background:var(--ink);color:var(--white)}.ctl #play{background:var(--gold);color:var(--ink);min-width:130px}.ctl label{display:flex;gap:10px;align-items:center;font-weight:700}.ctl input{accent-color:var(--gold);height:44px;width:150px}
+.say{font:400 clamp(22px,3.6vw,44px)/1.1 Shrikhand,Georgia;margin:26px 0 0}
+.tapes{background:var(--ink);padding:60px max(4vw,16px)}.tapes h2{font-size:clamp(34px,5vw,66px);margin-bottom:26px}
+.shelf{display:grid;grid-template-columns:1fr 1.1fr;gap:clamp(24px,5vw,70px);align-items:center;max-width:1240px;margin:auto}.shelf svg{width:100%;display:block}.reel{transform-box:fill-box;transform-origin:center}.spin .reel{animation:r 2.4s linear infinite}@keyframes r{to{transform:rotate(360deg)}}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}.tabs button{border:2px solid var(--white);background:none;color:inherit;border-radius:6px;min-height:46px;padding:4px 16px;font-weight:700;cursor:pointer}.tabs button[aria-pressed=true]{background:var(--white);color:var(--ink)}
+#txt{font-size:20px;min-height:8.5em;max-width:52ch}
+.gigs{background:var(--gold);color:var(--ink);padding:50px max(4vw,16px)}.gigs>div{max-width:1240px;margin:auto}.gigs h2{font-size:clamp(30px,4.4vw,56px)}.g{display:grid;grid-template-columns:150px 1fr auto;gap:8px 20px;align-items:center;border-top:3px solid;padding:14px 0;font-size:19px}.g b{font-size:24px}.g button{border:0;background:var(--ink);color:#fff;border-radius:999px;min-height:46px;padding:4px 22px;font-weight:700;cursor:pointer}
+@media(max-width:760px){.shelf{grid-template-columns:minmax(0,1fr)}.rw{grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin-bottom:8px}.rw>span{grid-column:1/-1;font-size:14px}.rw button:nth-child(n){background:var(--ink)}.rw button:nth-child(8n+6),.rw button:nth-child(8n+7),.rw button:nth-child(8n+8),.rw button:nth-child(8n+9){background:#5c0910}.rw button[aria-pressed=true]{background:var(--white)}.g{grid-template-columns:1fr auto}.g span{grid-column:1}.g button{grid-row:1/3;grid-column:2}}
+@media(prefers-reduced-motion:reduce){.spin .reel{animation:none}}
+</style>
+</head>
+<body>
+<section class="kanga"><h1>Kanga Radio</h1><p>This cloth plays. Press start, then tap the dots and weave your own beat into it.</p><div class="pad" id="pad"></div>
+<div class="ctl"><button id="play">Start</button><button id="mix">Shuffle</button><button id="clr">Clear</button><label>Speed<input type="range" id="bpm" min="70" max="150" value="104"><b id="bv">104</b></label></div><p class="say" id="say">Wapishi wengi huharibu mchuzi</p></section>
+<section class="tapes"><div class="shelf"><svg viewBox="0 0 560 360" id="tape" role="img" aria-label="Cassette"><rect x="10" y="10" width="540" height="340" rx="24" fill="#fff7ea"/><rect x="40" y="36" width="480" height="212" rx="12" id="lab" fill="#d4111f"/><path d="M60 92h440M60 108h440" stroke="#fff7ea" stroke-width="3" opacity=".6"/><text id="ttl" x="62" y="78" font-family="Shrikhand,Georgia" font-size="32" fill="#fff7ea"></text><rect x="120" y="128" width="320" height="94" rx="47" fill="#12060a"/><g class="reel"><circle cx="180" cy="175" r="34" fill="#fff7ea"/><path d="M180 145v60M154 160l52 30M206 160l-52 30" stroke="#12060a" stroke-width="8"/></g><g class="reel"><circle cx="380" cy="175" r="34" fill="#fff7ea"/><path d="M380 145v60M354 160l52 30M406 160l-52 30" stroke="#12060a" stroke-width="8"/></g><rect x="236" y="150" width="88" height="50" fill="#5c3a1c"/><path d="M110 350l26-70h288l26 70z" fill="#e4d7bd"/><g fill="#12060a"><circle cx="170" cy="318" r="10"/><circle cx="390" cy="318" r="10"/><circle cx="40" cy="322" r="6"/><circle cx="520" cy="322" r="6"/></g></svg>
+<div><h2>Four tapes, one story</h2><div class="tabs" id="tabs"></div><p id="txt"></p></div></div></section>
+<section class="gigs"><div><h2>Come and dance</h2><div id="gl"></div></div></section>
+<script src="../ribbon.js" data-name="Kanga Radio"></script>
+<script>
+{
+const $=i=>document.getElementById(i),N=['Ngoma','Clap','Shaker','Bass','Guitar'];
+let P=['1000001010000010','0000100000001000','1010101010101010','1000001000100100','0010010010010001'].map(r=>[...r].map(Number)),at=-1,ac,t0,id;
+const says=['Wapishi wengi huharibu mchuzi','Haraka haraka haina baraka','Penye nia pana njia','Mgeni njoo, mwenyeji apone','Dunia ni duara, tucheze'];
+$('pad').innerHTML=N.map((n,r)=>`<div class="rw"><span>${n}</span>${P[r].map((v,c)=>`<button data-r="${r}" data-c="${c}" aria-label="${n} ${c+1}"></button>`).join('')}</div>`).join('');
+const cells=[...$('pad').querySelectorAll('button')],paint=()=>cells.forEach(b=>b.setAttribute('aria-pressed',!!P[b.dataset.r][b.dataset.c]));
+const bass=[55,55,65.4,73.4],gtr=[440,523,587,659,784];
+function hit(r,c,t){const g=ac.createGain();g.connect(ac.destination);const env=(v,d)=>{g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d)};
+ if(r===1||r===2){const b=ac.createBuffer(1,ac.sampleRate*.2,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const s=ac.createBufferSource(),f=ac.createBiquadFilter();s.buffer=b;f.type=r===1?'bandpass':'highpass';f.frequency.value=r===1?1500:7000;s.connect(f).connect(g);env(r===1?.5:.14,r===1?.16:.05);s.start(t);return}
+ const o=ac.createOscillator();o.connect(g);if(r===0){o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(45,t+.14);env(.8,.28)}else if(r===3){o.type='triangle';o.frequency.value=bass[c>>2];env(.45,.3)}else{o.type='triangle';o.frequency.value=gtr[(c*3)%5];env(.16,.2)}o.start(t);o.stop(t+.35)}
+function tick(){while(t0<ac.currentTime+.12){at=(at+1)%16;const c=at,t=t0;P.forEach((p,r)=>p[c]&&hit(r,c,t));setTimeout(()=>{if(id)cells.forEach(b=>b.classList.toggle('now',+b.dataset.c===c))},Math.max(0,(t-ac.currentTime)*1000));t0+=60/$('bpm').value/4}}
+function stop(){clearInterval(id);id=0;at=-1;$('play').textContent='Start';$('tape').classList.remove('spin');cells.forEach(b=>b.classList.remove('now'))}
+function start(){ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();t0=ac.currentTime+.05;id=setInterval(tick,30);$('play').textContent='Stop';$('tape').classList.add('spin')}
+$('play').onclick=()=>id?stop():start();document.addEventListener('visibilitychange',()=>{if(document.hidden&&id)stop()});
+$('pad').onclick=e=>{const b=e.target.closest('button');if(b){const{r,c}=b.dataset;P[r][c]^=1;paint()}};
+$('mix').onclick=()=>{P=P.map((p,r)=>p.map((_,c)=>+(Math.random()<[.22,.14,.6,.3,.34][r]||(r===0&&c===0))));$('say').textContent=says[Math.random()*says.length|0];paint()};$('clr').onclick=()=>{P=P.map(p=>p.map(()=>0));paint()};$('bpm').oninput=()=>$('bv').textContent=$('bpm').value;paint();
+const T=[['Side A, 1987','#d4111f','Mwanaisha sold kangas at the market and tapped the beat on the table to wake up the afternoon. A bus driver asked what song it was. It was not a song yet.'],['Side B, 1991','#0a6e8a','Three sisters, one borrowed guitar with five strings. They learned every tune around the missing one, and that gap is still the sound people know them by.'],['Dub, 2004','#e08a00','The tapes were copied so many times that the hiss became part of the music. A radio station in Mombasa played it for a week before anyone knew who they were.'],['Home tape, now','#5b2a86','Their daughters found the box under the bed and plugged it into a laptop. The first thing they built was this page, because their mother said: let people play with the cloth.']];
+$('tabs').innerHTML=T.map((t,i)=>`<button data-i="${i}">${t[0]}</button>`).join('');const tape=i=>{$('txt').textContent=T[i][2];$('ttl').textContent=T[i][0];$('lab').setAttribute('fill',T[i][1]);$('tabs').querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j))};$('tabs').onclick=e=>{if(e.target.dataset.i)tape(+e.target.dataset.i)};tape(0);
+const next=(n,w)=>{const d=new Date();d.setDate(d.getDate()+((w-d.getDay()+7)%7||7)+7*n);return d.toLocaleDateString('en-KE',{weekday:'short',day:'numeric',month:'short'})};
+$('gl').innerHTML=[[0,6,'Old Railway Yard','Nakuru'],[1,5,'Lakeside Deck','Kisumu'],[2,6,'The Grain Store','Kitale']].map(g=>`<div class="g"><b>${next(g[0],g[1])}</b><span>${g[2]}, ${g[3]}</span><button>Save my place</button></div>`).join('');$('gl').onclick=e=>{const b=e.target.closest('button');if(b){b.textContent='Saved. Bring a friend';b.disabled=true}};
+}
+</script>
+</body></html>

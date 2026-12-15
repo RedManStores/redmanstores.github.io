@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<title>Fade Republic</title>
+<meta name="description" content="Sample barbershop website: try a cut on the model, read the comic and book a chair.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik+Mono+One&family=Rubik:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light;--pink:#ff4f93;--ink:#111}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Rubik Mono One",Impact,sans-serif;font-weight:400;line-height:1.02;margin:0;letter-spacing:-.02em}
+button{font:inherit;cursor:pointer;color:inherit}:focus-visible{outline:4px solid #1b6cff;outline-offset:2px}
+.check{height:28px;background:conic-gradient(#111 25%,#fff 0 50%,#111 0 75%,#fff 0) 0 0/28px 28px}
+.hero{background:var(--pink);display:grid;grid-template-columns:1.05fr 1fr;align-items:end;padding:0 max(5vw,16px);gap:24px;min-height:min(680px,calc(100vh - 72px))}
+.hero>div{padding-block:44px;align-self:center}.hero h1{font-size:clamp(34px,5.2vw,70px)}.hero p{max-width:38ch;font-size:19px}
+.hero>svg{width:100%;max-height:640px;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.chips button{border:3px solid #111;background:#fff;border-radius:999px;min-height:46px;padding:6px 18px;font-weight:700}.chips button[aria-pressed=true]{background:#111;color:#fff}
+.chips .dot{width:46px;padding:0;background:var(--c)}.chips .dot[aria-pressed=true]{background:var(--c);box-shadow:inset 0 0 0 4px #fff}
+h3{margin:22px 0 0;font-size:16px}
+.comic{background:#ffe14d;padding:56px max(4vw,16px)}.comic h2{font-size:clamp(26px,4vw,48px);margin-bottom:24px}
+.strip{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}.p{position:relative;border:5px solid #111;background:#fff;overflow:hidden;grid-column:span 2;min-height:330px}.p.w{grid-column:span 4}.p svg{position:absolute;inset:0;width:100%;height:100%}
+.p b,.p q{position:absolute;font-weight:700;line-height:1.25;background:#fff;border:4px solid #111;padding:8px 13px;max-width:76%;z-index:1}.p b{left:-4px;top:-4px;background:#111;color:#fff;font-weight:500}.p q{border-radius:22px;quotes:none}
+.book{padding:56px max(5vw,16px);max-width:1280px;margin:auto}.book h2{font-size:clamp(28px,4vw,48px);margin-bottom:22px}
+.grid{display:grid;grid-template-columns:1fr 1.5fr;gap:36px}
+.who{display:grid;gap:10px;align-content:start}.who button{display:grid;grid-template-columns:64px 1fr;gap:14px;align-items:center;text-align:left;border:3px solid #111;background:#fff;border-radius:14px;padding:10px}.who button[aria-pressed=true]{background:var(--pink)}.who b{display:block;font-size:19px}.who svg{width:64px;height:64px;border-radius:10px}
+.days{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.days button{border:3px solid #111;background:#fff;border-radius:12px;min-height:62px;font-weight:700;line-height:1.15}.days small{display:block;font-weight:400;font-size:13px}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;margin-top:16px}.slots button{border:3px solid #111;border-radius:10px;background:#fff;min-height:48px;font-weight:700}.slots button:disabled{border-color:#ccc;color:#767676;text-decoration:line-through;cursor:default}
+.slots button[aria-pressed=true],.days button[aria-pressed=true]{background:#111;color:#fff}
+.done{margin-top:20px;display:flex;flex-wrap:wrap;gap:14px;align-items:center}.done button{background:var(--pink);border:3px solid #111;border-radius:999px;min-height:52px;padding:8px 28px;font-weight:700}.done button:disabled{background:#eee;cursor:default}
+@media(max-width:800px){.hero,.grid{grid-template-columns:minmax(0,1fr)}.hero>div{padding-bottom:0}.hero>svg{max-height:420px}.days{grid-template-columns:repeat(3,1fr)}.p,.p.w{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<section class="hero"><div><h1>Try the cut before the chair.</h1><p>Pick a style and a colour. When he looks right, book the barber who does it best.</p>
+<h3>Cut</h3><div class="chips" id="cuts"></div><h3>Colour</h3><div class="chips" id="cols"></div><h3>Beard</h3><div class="chips" id="beards"></div></div>
+<svg viewBox="0 0 520 620" role="img" aria-label="Model wearing the chosen haircut">
+ <path d="M60 620c6-90 90-120 150-132h100c60 12 144 42 150 132z" fill="#111"/><path d="M196 494c20 34 108 34 128 0l-8-10H204z" fill="#fff"/>
+ <path d="M212 400h96v96c-24 26-72 26-96 0z" fill="#5d3420"/><path d="M212 440c30 24 66 24 96 4v-30h-96z" fill="#45230f"/>
+ <ellipse cx="138" cy="300" rx="22" ry="36" fill="#6d3f27"/><ellipse cx="382" cy="300" rx="22" ry="36" fill="#5d3420"/>
+ <path d="M146 250c0-80 50-116 114-116s114 36 114 116c0 110-30 190-114 190S146 360 146 250z" fill="#7c4a2f"/><path d="M260 134c64 0 114 36 114 116 0 110-30 190-114 190 60-40 76-110 76-180 0-60-30-110-76-126z" fill="#6d3f27"/>
+ <g id="beard"></g><g id="hair"></g>
+ <path d="M184 262q26-16 52-2M284 260q26-14 52 2" stroke="#1d0d05" stroke-width="10" fill="none" stroke-linecap="round"/>
+ <g fill="#fff"><ellipse cx="211" cy="290" rx="20" ry="12"/><ellipse cx="309" cy="290" rx="20" ry="12"/></g><g fill="#1d0d05"><circle cx="213" cy="290" r="10"/><circle cx="311" cy="290" r="10"/></g><g fill="#fff"><circle cx="216" cy="286" r="3"/><circle cx="314" cy="286" r="3"/></g>
+ <path d="M258 290c-4 26-16 40-14 50 8 10 26 10 34 0" stroke="#45230f" stroke-width="7" fill="none" stroke-linecap="round"/>
+ <path d="M220 376c24-12 58-12 82 0-20 24-62 24-82 0z" fill="#9c4a3f"/><path d="M220 376c26 6 56 6 82 0" stroke="#5c211b" stroke-width="4" fill="none"/>
+ <circle cx="138" cy="338" r="7" fill="#ffe14d"/></svg></section>
+<div class="check"></div>
+<section class="comic"><h2>The haircut that started it</h2><div class="strip">
+ <div class="p"><svg viewBox="0 0 300 330" preserveAspectRatio="xMidYMid slice"><rect width="300" height="330" fill="#7fd4ff"/><path d="M0 250h300v80H0z" fill="#d88a4a"/><circle cx="240" cy="60" r="30" fill="#ffe14d"/><path d="M60 330V180h110v150z" fill="#1b6cff"/><circle cx="115" cy="140" r="38" fill="#7c4a2f"/><path d="M78 136l8-34 14 12 8-22 14 18 16-14 4 22 14 4-6 18c-20-10-52-12-72-4z" fill="#15100e"/><path d="M98 146h8M124 146h8M104 162q12-8 24 0" stroke="#1d0d05" stroke-width="5" stroke-linecap="round" fill="none"/></svg><b>Class 8. The night before school photos.</b><q style="right:10px;bottom:14px">I can cut my own hair.</q></div>
+ <div class="p w"><svg viewBox="0 0 620 330" preserveAspectRatio="xMidYMid slice"><rect width="620" height="330" fill="#ff4f93"/><g fill="#ffe14d"><path d="M310 165L0 40v60zM310 165L120 0h70zM310 165L430 0h70zM310 165L620 60v60zM310 165L620 260v60zM310 165L420 330h70zM310 165L150 330h70zM310 165L0 220v60z"/></g><path d="M210 330c0-70 40-100 100-100s100 30 100 100z" fill="#1b6cff"/><circle cx="310" cy="160" r="74" fill="#7c4a2f"/><path d="M238 148c-4-60 36-84 72-84l-10 44 24-40 4 34 22-22-2 30 30-4c8 14 6 30 4 42-10-16-30-24-50-20l-8 18-22-22-20 22-16-18c-12 2-22 10-28 20z" fill="#15100e"/><path d="M276 158h18M328 158h18" stroke="#fff" stroke-width="16" stroke-linecap="round"/><circle cx="286" cy="158" r="5"/><circle cx="338" cy="158" r="5"/><ellipse cx="310" cy="200" rx="14" ry="18" fill="#5c211b"/><g transform="translate(430 150) rotate(-24)"><rect width="104" height="42" rx="12" fill="#111"/><path d="M104 4h18v34h-18z" fill="#cfd6de"/></g><text x="470" y="90" font-family="Rubik Mono One,Impact" font-size="46" fill="#111" transform="rotate(-8 470 90)">BZZZT</text></svg><b>It did not go well.</b></div>
+ <div class="p w"><svg viewBox="0 0 620 330" preserveAspectRatio="xMidYMid slice"><rect width="620" height="330" fill="#b7a5ff"/><path d="M0 270h620v60H0z" fill="#6c4fd6"/><g id="crowd"></g><path d="M420 330c0-60 36-84 84-84s84 24 84 84z" fill="#1b6cff"/><circle cx="504" cy="190" r="56" fill="#7c4a2f"/><path d="M448 186c-4-52 26-64 56-64s60 12 56 64c-16-24-96-24-112 0z" fill="#15100e"/><path d="M484 194h6M518 194h6M488 214q16 12 32 0" stroke="#1d0d05" stroke-width="6" stroke-linecap="round" fill="none"/></svg><b>So he fixed it. Then fixed his desk mate. Then the whole row.</b><q style="left:24px;bottom:16px;max-width:52%">Ten bob each. No crying.</q></div>
+ <div class="p"><svg viewBox="0 0 300 330" preserveAspectRatio="xMidYMid slice"><rect width="300" height="330" fill="#111"/><path d="M40 330V120h220v210z" fill="#ff4f93"/><path d="M30 120h240v-34H30z" fill="#fff"/><g fill="#111"><path d="M30 86h30v34H30zM90 86h30v34H90zM150 86h30v34h-30zM210 86h30v34h-30z"/></g><path d="M64 150h100v90H64z" fill="#ffe9a8"/><path d="M184 150h52v180h-52z" fill="#15100e"/><g><path d="M96 262h14v68H96z" fill="#fff"/><path d="M96 270l14 14M96 290l14 14M96 310l14 14" stroke="#d7233f" stroke-width="6"/></g></svg><b>Today: three chairs, one rule.</b><q style="left:14px;bottom:14px">Nobody cuts their own.</q></div>
+</div></section>
+<div class="check"></div>
+<section class="book" id="book"><h2>Book a chair</h2><div class="grid"><div class="who" id="who"></div><div><div class="days" id="days"></div><div class="slots" id="slots"></div><div class="done"><button id="go" disabled>Pick a time</button><span id="ok" role="status"></span></div></div></div></section>
+<div class="check"></div>
+<script src="../ribbon.js" data-name="Fade Republic"></script>
+<script>
+{
+const $=i=>document.getElementById(i);const st={cut:'High top',col:'#15100e',beard:'Short',who:0,day:0,t:''};
+const side=`<path d="M146 262c-2-70 24-126 114-128 90 2 116 58 114 128-10-14-14-44-20-64-30-28-158-28-188 0-6 20-10 50-20 64z" fill="var(--h)" opacity=".5"/>`;
+const C={'High top':side+`<path d="M160 208C150 110 156 60 176 52q84-20 168 0c20 8 26 58 16 156-40-26-160-26-200 0z" fill="var(--h)"/><path d="M300 46c24 2 40 4 46 8 18 10 24 60 14 154-10-8-22-12-36-15 8-60 4-110-24-147z" fill="#000" opacity=".25"/>`,
+'Waves':`<path d="M146 262c-8-90 30-138 114-140 84 2 122 50 114 140-8-20-16-40-24-52-40-22-140-22-180 0-8 12-16 32-24 52z" fill="var(--h)"/><g fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="5"><path d="M176 188q84-44 168 0M184 166q76-38 152 0M204 146q56-24 112 0"/></g>`,
+'Short locs':side+`<g fill="var(--h)">${Array.from({length:11},(_,i)=>{const x=156+i*20.8,d=Math.abs(i-5);return `<rect x="${x-11}" y="${96+d*d*3.2}" width="23" height="${104+(i%2)*16-d*3}" rx="11" transform="rotate(${(i-5)*5} ${x} 170)"/>`}).join('')}</g><g fill="#fff" opacity=".2">${Array.from({length:6},(_,i)=>`<rect x="${168+i*34}" y="150" width="14" height="4"/>`).join('')}</g>`,
+'Afro':`<path d="M134 270C84 250 70 180 104 130 110 70 180 24 260 24s150 46 156 106c34 50 20 120-30 140-4-34-12-56-24-72-40-26-164-26-204 0-12 16-20 38-24 72z" fill="var(--h)"/><path d="M330 44c50 18 82 50 86 86 34 50 20 120-30 140-4-34-12-56-24-72 10-50 0-110-32-154z" fill="#000" opacity=".22"/>`,
+'Mohawk':side+`<path d="M222 200C204 90 226 20 262 8c34 12 56 82 38 192-24-8-54-8-78 0z" fill="var(--h)"/>`};
+const B={'Clean':'','Short':`<path d="M150 300c4 92 36 144 110 144s106-52 110-144c-12 30-18 52-38 62-30-20-114-20-144 0-20-10-26-32-38-62zm70 76c24-12 58-12 82 0-20 24-62 24-82 0z" fill="var(--h)" fill-rule="evenodd" opacity=".82"/>`,'Full':`<path d="M146 290c-2 120 34 190 114 190s116-70 114-190c-12 36-20 58-40 68-30-20-118-20-148 0-20-10-28-32-40-68zm74 86c24-12 58-12 82 0-20 24-62 24-82 0z" fill="var(--h)" fill-rule="evenodd"/>`};
+$('crowd').innerHTML=[60,150,240,330].map((x,i)=>`<g transform="translate(${x} 0)"><path d="M-40 330c0-50 18-70 40-70s40 20 40 70z" fill="${['#ffe14d','#fff','#36c3c9','#ff7f66'][i]}"/><circle cy="216" r="36" fill="${['#7c4a2f','#5d3420','#8d5a3a','#6d3f27'][i]}"/><path d="M-36 ${214-i*2}c-2-40 18-${44+i*10} 36-${44+i*10}s38 ${4+i*10} 36 ${44+i*10}c-12-16-60-16-72 0z" fill="#15100e"/><path d="M-14 220h4M10 220h4M-10 236q10 8 20 0" stroke="#1d0d05" stroke-width="5" stroke-linecap="round" fill="none"/></g>`).join('');
+const cols=[['#15100e','Black'],['#7a3a12','Copper'],['#f0c64b','Blond'],['#2456e6','Blue'],['#d7233f','Red']];
+const chips=(id,list,key)=>{$(id).innerHTML=list.map(x=>`<button data-v="${x}">${x}</button>`).join('');$(id).onclick=e=>{const b=e.target.closest('button');if(b){st[key]=b.dataset.v;draw()}}};
+chips('cuts',Object.keys(C),'cut');chips('beards',Object.keys(B),'beard');
+$('cols').innerHTML=cols.map(c=>`<button class="dot" style="--c:${c[0]}" data-v="${c[0]}" aria-label="${c[1]}"></button>`).join('');$('cols').onclick=e=>{const b=e.target.closest('button');if(b){st.col=b.dataset.v;draw()}};
+function draw(){$('hair').innerHTML=C[st.cut];$('beard').innerHTML=B[st.beard];document.documentElement.style.setProperty('--h',st.col);for(const [i,k] of [['cuts','cut'],['beards','beard'],['cols','col']])$(i).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st[k]))}
+const W=[['Otis','Fades and high tops','#1b6cff'],['Wambui','Locs and colour','#ffe14d'],['Brayo','Beards and waves','#ff4f93']];
+$('who').innerHTML=W.map((w,i)=>`<button data-i="${i}"><svg viewBox="0 0 64 64"><rect width="64" height="64" fill="${w[2]}"/><path d="M10 64c2-18 12-22 22-22s20 4 22 22z" fill="#111"/><circle cx="32" cy="28" r="13" fill="#7c4a2f"/><path d="M18 27c-2-16 8-20 14-20s16 4 14 20c-3-7-6-9-14-9s-11 2-14 9z" fill="#15100e"/></svg><span><b>${w[0]}</b>${w[1]}</span></button>`).join('');
+const day=i=>{const d=new Date();d.setDate(d.getDate()+i);return d};
+$('days').innerHTML=Array.from({length:6},(_,i)=>`<button data-i="${i}">${i?day(i).toLocaleDateString('en-KE',{weekday:'short'}):'Today'}<small>${day(i).toLocaleDateString('en-KE',{day:'numeric',month:'short'})}</small></button>`).join('');
+function slots(){const now=new Date();$('slots').innerHTML=Array.from({length:18},(_,i)=>{const m=9*60+i*30,t=`${String(m/60|0).padStart(2,'0')}:${m%60?'30':'00'}`,gone=st.day===0&&m<now.getHours()*60+now.getMinutes(),busy=((i*7+st.day*5+st.who*11)%10)<3;return `<button data-t="${t}" ${gone||busy?'disabled':''} aria-pressed="${t===st.t}">${t}</button>`}).join('');
+ $('who').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i===st.who));$('days').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i===st.day));$('go').disabled=!st.t;$('go').textContent=st.t?`Book ${st.t} with ${W[st.who][0]}`:'Pick a time'}
+const on=(id,key,val)=>$(id).onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){if(key!=='t')st.t='';st[key]=val(b);$('ok').textContent='';slots()}};
+on('who','who',b=>+b.dataset.i);on('days','day',b=>+b.dataset.i);on('slots','t',b=>b.dataset.t);
+$('go').onclick=()=>$('ok').textContent=`Booked: ${st.cut.toLowerCase()}, ${day(st.day).toLocaleDateString('en-KE',{weekday:'long'})} ${st.t}.`;
+if(new Date().getHours()>16)st.day=1;draw();slots();
+}
+</script>
+</body></html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Last Matatu to Kitale</title>
+<meta name="description" content="A game by RedMan: drive the last matatu from Eldoret to Kitale before the rain, pick up passengers and miss the potholes.">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:#131a3a;color:#fff;font:600 16px/1.45 Sora,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+#g{flex:1;position:relative;overflow:hidden;touch-action:none;user-select:none}canvas{position:absolute;inset:0;width:100%;height:100%}
+.hud{position:absolute;inset:0 0 auto;display:flex;gap:8px 22px;flex-wrap:wrap;padding:12px max(16px,3vw);pointer-events:none;align-items:center}.hud b{font:400 24px "Bowlby One",Impact}.hud span{background:#0b1030cc;border-radius:10px;padding:6px 14px}
+.road{flex:1 1 220px;height:34px;position:relative;margin-right:10px}.road::before{content:"";position:absolute;inset:15px 0 auto;height:4px;background:#fff8}.road i{position:absolute;top:8px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:#ffd400;border:3px solid #131a3a}
+.card{position:absolute;inset:0;display:grid;place-items:center;background:#0b1030b8;padding:16px;overflow:auto}.card[hidden]{display:none}.card>div{background:#ffd400;color:#131a3a;max-width:640px;border-radius:24px;padding:clamp(20px,4vw,40px)}
+h1{font:400 clamp(30px,6vw,56px)/1 "Bowlby One",Impact;margin:0 0 12px}.card p{font-size:17px;margin:0 0 12px}.card button{border:0;background:#131a3a;color:#fff;border-radius:999px;min-height:54px;padding:8px 34px;font:400 19px "Bowlby One",Impact;cursor:pointer}.card button:hover{background:#2a3678}:focus-visible{outline:4px solid #fff;outline-offset:3px}.out{color:inherit;display:inline-flex;min-height:44px;align-items:center;margin-left:16px;font-weight:800}.keys{font-size:15px!important;margin-top:14px!important}
+#say{position:absolute;left:50%;bottom:8%;transform:translateX(-50%);background:#fff;color:#131a3a;border-radius:16px;padding:10px 20px;max-width:min(90%,520px);text-align:center;transition:opacity .3s;opacity:0;pointer-events:none}
+</style>
+</head>
+<body>
+<main id="g"><canvas id="c" aria-label="Game: drive the matatu"></canvas>
+<div class="hud"><span>Passengers <b id="pas">0</b>/14</span><span>KES <b id="kes">0</b></span><span>Tyres <b id="tyr">3</b></span><div class="road" id="road"></div></div><div id="say" role="status"></div>
+<div class="card" id="card"><div><h1 id="h">Last matatu to Kitale</h1><p id="a">Baba Chebet promised fourteen people they would be home tonight. It is 63 kilometres, the clouds are black over Moi’s Bridge, and his conductor has only just found the other shoe.</p><p id="b">Pick up passengers. Miss the potholes, the cows and the lorry. You have three tyres to lose.</p><button id="go">Start the engine</button><a class="out" href="index.html">All games</a><p class="keys">Arrow keys on a computer. On a phone, tap the left or right side.</p></div></div></main>
+<script>
+{
+const $=i=>document.getElementById(i),c=$('c'),x=c.getContext('2d'),STOPS=[[0,'Eldoret'],[.36,'Soy'],[.55,'Matunda'],[.72,'Moi’s Bridge'],[1,'Kitale']];
+const LINES={Soy:'Soy! A woman boards with a hen. The hen has paid.',Matunda:'Matunda! Everybody buys sugarcane through the window.','Moi’s Bridge':'Moi’s Bridge. First drops on the glass. Drive.'};
+let W,H,D,lane,px,d,v,tyr,pas,kes,ob,next,run=false,last=0,shake=0,safe=0,seen,rain=[],best=0;try{best=+localStorage.matatu||0}catch(e){}const LEN=9000;
+$('road').innerHTML=STOPS.map(s=>`<i style="left:${s[0]*100}%;background:#fff;width:10px;height:10px;top:12px;margin-left:-5px"></i>`).join('')+'<i id="dot"></i>';
+const fit=()=>{D=Math.min(2,devicePixelRatio||1);W=$('g').clientWidth;H=$('g').clientHeight;c.width=W*D;c.height=H*D};const ro=new ResizeObserver(fit);ro.observe($('g'));fit();
+const rw=()=>Math.min(W*.86,430),lx=l=>W/2+(l-1)*rw()/3,U=()=>rw()/430;
+function reset(){lane=1;px=lx(1);d=0;v=260;tyr=3;pas=0;kes=0;ob=[];next=300;seen={};safe=0;hud()}
+function hud(){$('pas').textContent=pas;$('kes').textContent=kes;$('tyr').textContent=tyr;$('dot').style.left=Math.min(100,d/LEN*100)+'%'}
+let st;const say=t=>{$('say').textContent=t;$('say').style.opacity=1;clearTimeout(st);st=setTimeout(()=>$('say').style.opacity=0,2600)};
+const mix=(a,b,k)=>a.map((q,i)=>Math.round(q+(b[i]-q)*k)),rgb=a=>`rgb(${a})`,rr=(X,Y,w,h,r,f)=>{x.fillStyle=f;x.beginPath();x.roundRect(X,Y,w,h,r);x.fill()};
+function van(X,Y,u,body,stripe){x.save();x.translate(X,Y);x.scale(u,u);rr(-40,-70,88,154,16,'#0005');for(const [a,b] of [[-48,-46],[36,-46],[-48,40],[36,40]])rr(a,b,12,32,4,'#111');rr(-42,-76,84,150,16,body);rr(-42,-10,84,16,0,stripe);rr(-42,12,84,7,0,'#fff');rr(-34,-58,68,26,8,'#9fe0ff');rr(-34,-58,30,10,5,'#ffffff88');rr(-32,28,64,26,6,'#00000022');rr(-38,-78,18,7,3,'#fffbd0');rr(20,-78,18,7,3,'#fffbd0');x.fillStyle='#131a3a';x.font='400 19px "Bowlby One",Impact';x.textAlign='center';x.fillText('63 KM',0,47);x.restore()}
+function thing(o,X,Y,u){x.save();x.translate(X,Y);x.scale(u,u);if(o.k==='hole'){x.fillStyle='#15171f';x.beginPath();x.ellipse(0,0,42,24,.1,0,7);x.fill();x.fillStyle='#2c303c';x.beginPath();x.ellipse(6,5,28,13,.1,0,7);x.fill();x.fillStyle='#5aa0c8';x.beginPath();x.ellipse(8,8,16,6,.1,0,7);x.fill()}
+ else if(o.k==='cow'){rr(-22,-40,48,84,20,'#0004');rr(-24,-44,48,84,20,'#fff');x.fillStyle='#5d3420';x.beginPath();x.ellipse(-8,-14,12,16,.4,0,7);x.ellipse(9,18,12,14,-.3,0,7);x.fill();rr(-13,-72,26,34,10,'#5d3420');rr(-26,-66,14,7,3,'#f3e3c8');rr(12,-66,14,7,3,'#f3e3c8');rr(-9,-74,18,10,5,'#f7b5a5')}
+ else if(o.k==='lorry'){rr(-40,-96,92,196,10,'#0005');rr(-46,-100,92,150,8,'#2f7d4f');for(let i=0;i<5;i++)rr(-46,-88+i*28,92,5,0,'#1f5c39');rr(-42,56,84,46,12,'#e8371f');rr(-34,76,68,18,6,'#9fe0ff')}
+ else{const b=Math.sin(last/160+o.s)*4;x.fillStyle='#0004';x.beginPath();x.ellipse(4,30,20,8,0,0,7);x.fill();rr(-15,-8+b,30,36,12,o.c);x.fillStyle='#6d3f27';x.beginPath();x.arc(0,-18+b,13,0,7);x.fill();x.strokeStyle=o.c;x.lineWidth=9;x.lineCap='round';x.beginPath();x.moveTo(12,2+b);x.lineTo(26,-26+b);x.stroke();x.fillStyle='#140a06';x.beginPath();x.arc(0,-22+b,13,3.2,6.2);x.fill()}x.restore()}
+function frame(t){const dt=Math.min(.05,(t-last)/1000);last=t;const k=Math.min(1,d/LEN);if(run){v=260+k*260+Math.min(60,pas*3);d+=v*dt*(H>700?1:.9);safe-=dt;shake=Math.max(0,shake-dt);
+  if(d>next&&d<LEN-500){const l=Math.random()*3|0,r=Math.random(),kind=r<.42?'pax':r<.72?'hole':r<.87?'cow':'lorry';ob.push({k:kind,l,y:d+H+160,s:Math.random()*9,c:['#ff4f93','#1b6cff','#36c3c9','#ff7a3c'][Math.random()*4|0]});if(kind!=='pax'&&Math.random()<.5)ob.push({k:'pax',l:(l+1+(Math.random()*2|0))%3,y:d+H+190,s:Math.random()*9,c:'#b8f5d0'});next=d+320-k*90}
+  for(const o of ob){if(o.k==='lorry')o.y-=90*dt;const Y=H*.76-(o.y-d-H*.24);if(!o.hit&&Math.abs(Y-H*.76)<(o.k==='lorry'?120:74)*U()&&Math.abs(lx(o.l)-px)<rw()/6){if(o.k==='pax'){o.hit=1;if(pas<14){pas++;kes+=150;if(pas===14)say('Fourteen. Full. The conductor says there is always room for one more.')}}else if(safe<=0){o.hit=1;tyr--;safe=1.3;shake=.35;say({hole:'That was not a pothole, that was a swimming pool.',cow:'The cow has right of way. It always did.',lorry:'The lorry did not even notice.'}[o.k])}}}
+  ob=ob.filter(o=>o.y>d-200&&!(o.hit&&o.k==='pax'));for(const s of STOPS)if(s[0]>0&&s[0]<1&&k>=s[0]&&!seen[s[1]]){seen[s[1]]=1;say(LINES[s[1]])}hud();if(tyr<=0)end(false);else if(d>=LEN)end(true)}
+ px+=(lx(lane)-px)*Math.min(1,dt*13);x.setTransform(D,0,0,D,0,0);x.save();if(shake>0)x.translate(Math.random()*8-4,Math.random()*8-4);
+ const g=rgb(mix([94,170,74],[22,46,60],k)),g2=rgb(mix([70,140,60],[16,36,50],k));x.fillStyle=g;x.fillRect(-9,-9,W+18,H+18);const R=rw(),L=W/2-R/2,u=U();x.fillStyle=g2;for(let i=-1;i<H/90+1;i++){const Y=i*90+d%180-90;if(i%2)x.fillRect(0,Y,W,90)}
+ x.fillStyle=rgb(mix([214,138,74],[92,56,54],k));x.fillRect(L-26,-9,R+52,H+18);x.fillStyle=rgb(mix([70,74,92],[32,36,58],k));x.fillRect(L,-9,R,H+18);x.fillStyle='#fff';for(let i=-1;i<H/70+1;i++)for(const q of [1,2])x.fillRect(L+R*q/3-3,i*70+d%70,6,36);
+ for(let i=-2;i<H/130+2;i++){const Y=i*130+d%130,n=Math.floor((d-Y)/130);for(const s of [-1,1]){const X=W/2+s*(R/2+74+((n*37%5+5)%5)*26);if(X>-40&&X<W+40){x.fillStyle='#0003';x.beginPath();x.arc(X+7,Y+9,30,0,7);x.fill();x.fillStyle=rgb(mix([38,120,58],[14,50,50],k));x.beginPath();x.arc(X,Y,30,0,7);x.fill();x.fillStyle=rgb(mix([88,178,82],[30,78,66],k));x.beginPath();x.arc(X-8,Y-8,15,0,7);x.fill()}}}
+ for(const s of STOPS){const Y=H*.76-(s[0]*LEN-d);if(Y>-60&&Y<H+60){rr(L-20,Y-26,R+40,44,8,'#ffd400');x.fillStyle='#131a3a';x.textAlign='center';x.font='400 25px "Bowlby One",Impact';x.fillText(s[1],W/2,Y+5)}}
+ for(const o of ob)thing(o,lx(o.l),H*.76-(o.y-d-H*.24),u);if(k>.3){x.fillStyle='#fff6b022';x.beginPath();x.moveTo(px-30*u,H*.76-74*u);x.lineTo(px-120*u,H*.76-400*u);x.lineTo(px+120*u,H*.76-400*u);x.lineTo(px+30*u,H*.76-74*u);x.fill()}if(!(safe>0&&Math.floor(t/90)%2))van(px,H*.76,u,'#ffd400','#e8371f');
+ if(k>.66){x.strokeStyle='#bcd8ff66';x.lineWidth=2;x.beginPath();for(let i=0;i<90;i++){const X=(i*137+t*.15)%W,Y=(i*211+t*1.1)%H;x.moveTo(X,Y);x.lineTo(X-4,Y+18)}x.stroke()}x.restore();requestAnimationFrame(frame)}
+function end(win){run=false;const tot=kes+(win?tyr*200:0),rec=tot>best;if(rec){best=tot;try{localStorage.matatu=best}catch(e){}}$('h').textContent=win?'Kitale. Everybody is home.':'The last tyre is gone.';$('a').textContent=win?`${pas} passengers, ${tyr} good tyre${tyr===1?'':'s'}, and the rain started as the doors closed. Baba Chebet counts KES ${tot}.`:`You made it ${Math.round(d/LEN*63)} of 63 km with ${pas} passengers. Somebody’s uncle has a jack and a lot of advice.`;$('b').textContent=rec?`KES ${tot} is your best trip so far.`:`Best trip so far: KES ${best}.`;$('go').textContent='Drive again';$('card').hidden=false;$('go').focus()}
+$('go').onclick=()=>{reset();$('card').hidden=true;run=true;say('Eldoret stage. Doors closing. Hold something.')};
+const mv=n=>{if(run)lane=Math.max(0,Math.min(2,lane+n))};addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='a')mv(-1);if(e.key==='ArrowRight'||e.key==='d')mv(1)});$('c').onpointerdown=e=>mv(e.clientX<W/2?-1:1);document.addEventListener('visibilitychange',()=>{last=performance.now()});
+reset();d=LEN*.04;ob=[{k:'pax',l:0,y:d+H*.62,s:1,c:'#ff4f93'},{k:'cow',l:2,y:d+H*.8,s:0},{k:'hole',l:1,y:d+H*.9,s:0}];requestAnimationFrame(frame);
+}
+</script>
+</body></html>

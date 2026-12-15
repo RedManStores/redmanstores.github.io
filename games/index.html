@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>RedMan Games</title>
+<meta name="description" content="Small games by RedMan: memory, sums, words, colours, a lamp puzzle, a brainstorm timer, a matatu race and an aim trainer. Free, no sign up, works offline.">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{color-scheme:light;--ink:#10243e;--bg:#13b8a6;--c:#fff}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Lexend,system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column}
+h1,h2,.big{font-family:"Titan One",Impact,sans-serif;font-weight:400;line-height:1;margin:0}
+button,input{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:4px solid #fff;outline-offset:3px}
+[hidden]{display:none!important}
+
+/* the box of games */
+#home{width:min(1180px,100%);margin:auto;padding:26px 18px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.top a{color:inherit;font-weight:700;display:inline-flex;align-items:center;min-height:44px}
+#home h1{font-size:clamp(52px,11vw,132px);color:#fff;margin:14px 0 8px;text-shadow:0 5px 0 var(--ink)}
+#home>p{font-size:20px;margin:0 0 26px;max-width:46ch}
+.box{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.tile{border:0;background:var(--c);border-radius:26px;padding:20px 20px 18px;text-align:left;display:grid;gap:6px;align-content:end;min-height:250px;box-shadow:0 8px 0 var(--ink);transition:transform .15s,box-shadow .15s}
+.tile{color:inherit;text-decoration:none}
+.tile:hover{transform:translateY(4px);box-shadow:0 4px 0 var(--ink)}
+.tile svg{width:100%;height:120px;margin-bottom:8px}
+.tile b{font:400 27px/1.05 "Titan One",Impact,sans-serif}
+.tile i{font-style:normal;font-weight:700}
+
+/* one game */
+#play{flex:1;display:grid;grid-template-rows:auto 1fr;background:var(--c)}
+.bar{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;padding:12px max(16px,3vw);background:var(--ink);color:#fff}
+.bar button{border:2px solid #fff;background:none;border-radius:999px;min-height:44px;padding:2px 18px;font-weight:700}
+.bar b{font:400 22px "Titan One",Impact;margin-right:auto}
+.time{height:8px;background:#fff5;width:100%;border-radius:9px;overflow:hidden}.time i{display:block;height:100%;background:#ffd23f}
+#stage{display:grid;place-content:center;justify-items:center;gap:20px;padding:22px 16px 40px;text-align:center;width:100%}
+.big{font-size:clamp(50px,13vw,120px)}
+.say{font-size:20px;min-height:1.5em;margin:0}
+.go{border:0;background:var(--ink);color:#fff;border-radius:999px;min-height:56px;padding:6px 32px;font-weight:700;font-size:18px}
+.go.alt{background:#fff;color:var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.grid{display:grid;gap:10px;width:min(440px,90vw,58vh);aspect-ratio:1}
+.grid button{border:0;border-radius:14px;background:#ffffff8c;transition:background .12s}
+.grid .on{background:#ffd23f}.grid .no{background:#e5263c}.grid .hid{background:#fff}
+.ans{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(460px,92vw)}
+.ans button{border:0;background:#fff;border-radius:20px;min-height:84px;font:400 34px "Titan One",Impact}
+.ans .yes{background:#0e8f5b;color:#fff}.ans .bad{background:#e5263c;color:#fff}
+.let{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:94vw;min-height:62px}
+.let button,.let span{width:56px;height:60px;border:0;border-radius:12px;background:#fff;font:400 30px/60px "Titan One",Impact;text-align:center;padding:0}
+.let span{background:#ffffff59}.let button:disabled{opacity:.25}
+.idea{width:min(680px,92vw);display:grid;gap:14px;text-align:left}
+.idea h2{font-size:clamp(28px,5vw,46px)}
+.idea form{display:flex;gap:8px}.idea input{flex:1;border:0;border-radius:16px;min-height:56px;padding:6px 18px;font-size:18px;background:#fff}
+.idea ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.idea li button{border:0;background:#fff;border-radius:14px;padding:8px 14px;min-height:44px;text-align:left;overflow-wrap:anywhere}
+.idea li [aria-pressed=true]{background:var(--ink);color:#fff}
+@media(max-width:860px){.box{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.box{gap:12px}.tile{min-height:214px;padding:14px;border-radius:20px}.tile svg{height:84px}.tile b{font-size:21px}.tile span{font-size:15px;line-height:1.35}.let button,.let span{width:44px;height:52px;line-height:52px;font-size:25px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="home">
+  <div class="top"><a id="back" href="../index.html#apps">Back to RedMan</a><span id="tot"></span></div>
+  <h1>RedMan Games</h1>
+  <p>Six to wake your head up, one to drive home in, one for your aim. Your best scores stay on this device.</p>
+  <div class="box" id="box"></div>
+</main>
+<main id="play" hidden>
+  <div class="bar"><button id="quit">All games</button><b id="name"></b><span id="sc"></span><span id="bs"></span><div class="time" id="tw"><i id="tb"></i></div></div>
+  <div id="stage"></div>
+</main>
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const stage = $('stage');
+const rnd = n => Math.floor(Math.random() * n);
+const pick = list => list[rnd(list.length)];
+const shuffle = list => { const a = [...list]; for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const store = {
+  get(k) { try { return +localStorage.getItem('brainbox.' + k) || 0; } catch { return 0; } },
+  set(k, v) { try { localStorage.setItem('brainbox.' + k, v); } catch { /* private mode */ } }
+};
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+
+const GAMES = {
+  path: { name: 'Flash Grid', about: 'Remember which squares lit up.', how: 'Squares light up, then go dark. Tap the ones you saw. Three mistakes and it is over.', color: '#b9a4ff', unit: 'level',
+    art: '<rect x="30" y="6" width="32" height="32" rx="7" fill="#fff"/><rect x="68" y="6" width="32" height="32" rx="7" fill="#ffd23f"/><rect x="106" y="6" width="32" height="32" rx="7" fill="#fff"/><rect x="30" y="44" width="32" height="32" rx="7" fill="#ffd23f"/><rect x="68" y="44" width="32" height="32" rx="7" fill="#fff"/><rect x="106" y="44" width="32" height="32" rx="7" fill="#ffd23f"/><rect x="30" y="82" width="32" height="32" rx="7" fill="#fff"/><rect x="68" y="82" width="32" height="32" rx="7" fill="#fff"/><rect x="106" y="82" width="32" height="32" rx="7" fill="#fff"/>' },
+  sums: { name: 'Quick Sums', about: 'Race the clock with numbers.', how: 'Pick the right answer. They get harder as you go. A wrong one costs three seconds.', color: '#ffb347', time: 45,
+    art: '<circle cx="50" cy="60" r="42" fill="#fff"/><path d="M50 36v48M26 60h48" stroke="#10243e" stroke-width="13" stroke-linecap="round"/><circle cx="126" cy="60" r="34" fill="#10243e"/><path d="M110 52h32M110 69h32" stroke="#ffb347" stroke-width="9" stroke-linecap="round"/>' },
+  words: { name: 'Word Mix', about: 'Put the letters back in order.', how: 'Tap the letters, or type them. Every word has a clue. Skip if you get stuck.', color: '#8fe388', time: 75,
+    art: '<g font-family="Titan One,Impact" font-size="32" text-anchor="middle" fill="#10243e"><rect x="8" y="40" width="46" height="50" rx="9" fill="#fff" transform="rotate(-9 31 65)"/><text x="31" y="77" transform="rotate(-9 31 65)">A</text><rect x="60" y="26" width="46" height="50" rx="9" fill="#ffd23f" transform="rotate(6 83 51)"/><text x="83" y="63" transform="rotate(6 83 51)">H</text><rect x="112" y="48" width="46" height="50" rx="9" fill="#fff" transform="rotate(12 135 73)"/><text x="135" y="85" transform="rotate(12 135 73)">C</text></g>' },
+  ink: { name: 'Colour Trick', about: 'Does the word match its colour?', how: 'Look at the word and the colour it is painted in. Say if they match. Your brain will argue.', color: '#ff9ecb', time: 40,
+    art: '<g font-family="Titan One,Impact" font-size="46" text-anchor="middle"><text x="84" y="50" fill="#1b5cff">RED</text><text x="84" y="104" fill="#0e8f5b">BLUE</text></g>' },
+  lights: { name: 'Lights Off', about: 'Switch off every lamp.', how: 'Tapping a lamp flips it and its neighbours. Turn them all off. There is always a way.', color: '#82a6ff', unit: 'solved',
+    art: '<path d="M84 6c-24 0-38 18-38 38 0 22 18 28 20 44h36c2-16 20-22 20-44 0-20-14-38-38-38z" fill="#ffd23f"/><path d="M66 94h36M70 106h28" stroke="#10243e" stroke-width="8" stroke-linecap="round"/><path d="M70 46l14 14 14-14M84 60v26" stroke="#10243e" stroke-width="6" fill="none" stroke-linecap="round"/>' },
+  storm: { name: 'Idea Storm', about: 'Ninety seconds. Every idea counts.', how: 'You get one question. Write every idea, even the silly ones. Star the good ones after. Nobody is judging.', color: '#ffd23f', time: 90, unit: 'ideas',
+    art: '<path d="M44 78a26 26 0 0 1-2-52 34 34 0 0 1 64-6 27 27 0 0 1 20 58z" fill="#fff"/><path d="M86 60L64 92h20l-8 24 30-36H86l10-20z" fill="#e5263c"/>' }
+};
+
+const MORE = [
+  { name: 'Last Matatu', about: 'Drive it home to Kitale before the rain.', href: 'matatu.html', color: '#ff7a6b',
+    art: '<path d="M22 34q2-18 20-18h66q16 0 26 18l12 22q4 6 4 14v18H22z" fill="#ffd400"/><path d="M22 62h128v12H22z" fill="#10243e"/><path d="M36 28h28v24H36zM72 28h28v24H72zM108 28q12 0 18 10l8 14h-26z" fill="#bdf1ff"/><circle cx="54" cy="90" r="16" fill="#10243e"/><circle cx="122" cy="90" r="16" fill="#10243e"/><circle cx="54" cy="90" r="6" fill="#fff"/><circle cx="122" cy="90" r="6" fill="#fff"/>' },
+  { name: 'Aim Tuner', about: 'Set up your controller and hit targets.', href: 'tuner.html', color: '#36d6e4', pad: true,
+    art: '<path d="M44 32h80q26 0 32 40t-14 32q-14 0-26-24H52Q40 104 26 104 6 104 12 72t32-40z" fill="#10243e"/><circle cx="58" cy="62" r="14" fill="#fff"/><circle cx="110" cy="62" r="14" fill="#ffd23f"/><circle cx="110" cy="62" r="5" fill="#e5263c"/>' }
+];
+const inApp = location.hostname !== '' && /^(appassets\.androidplatform\.net|redman-games\.example)$/.test(location.hostname);
+
+let now = null, score = 0, left = 0, clock = 0, turn = 0, onKey = null;
+const best = id => store.get(id);
+
+function drawHome() {
+  $('box').replaceChildren(...Object.entries(GAMES).map(([id, g]) => {
+    const b = el('button', { className: 'tile' });
+    b.style.setProperty('--c', g.color);
+    b.innerHTML = `<svg viewBox="0 0 168 120" aria-hidden="true">${g.art}</svg><b>${g.name}</b><span>${g.about}</span>${best(id) ? `<i>Best: ${best(id)}</i>` : ''}`;
+    b.onclick = () => intro(id);
+    return b;
+  }), ...MORE.filter(m => !(m.pad && /Android/.test(navigator.userAgent) && inApp)).map(m => {
+    const a = el('a', { className: 'tile', href: m.href }); a.style.setProperty('--c', m.color);
+    a.innerHTML = `<svg viewBox="0 0 168 120" aria-hidden="true">${m.art}</svg><b>${m.name}</b><span>${m.about}</span>`;
+    return a;
+  }));
+  const played = Object.keys(GAMES).filter(best).length;
+  $('tot').textContent = played ? `${played} of 6 brain games played` : '';
+}
+function stop() { clearInterval(clock); turn++; onKey = null; }
+function home() { stop(); if (now && score > best(now.id)) store.set(now.id, score); now = null; $('play').hidden = true; $('home').hidden = false; drawHome(); scrollTo(0, 0); }
+function show() { $('sc').textContent = `${now.unit ? now.unit[0].toUpperCase() + now.unit.slice(1) : 'Score'} ${score}`; $('bs').textContent = best(now.id) ? `Best ${best(now.id)}` : ''; }
+function add(n) { score += n; show(); }
+const later = (fn, ms) => { const t = turn; setTimeout(() => t === turn && fn(), ms); };
+
+function intro(id) {
+  stop(); now = { id, ...GAMES[id] }; score = 0;
+  $('home').hidden = true; $('play').hidden = false; $('play').style.setProperty('--c', now.color);
+  $('name').textContent = now.name; $('tw').style.visibility = now.time ? 'visible' : 'hidden'; $('tb').style.width = '100%'; show();
+  const go = el('button', { className: 'go', textContent: 'Start', onclick: start });
+  const p = el('p', { className: 'say', textContent: now.how }); p.style.maxWidth = '34ch';
+  const h = el('h2', { className: 'big', textContent: now.name }); h.style.fontSize = 'clamp(40px,10vw,92px)';
+  stage.replaceChildren(h, p, go); go.focus({ preventScroll: true }); scrollTo(0, 0);
+}
+function start() {
+  stop(); score = 0; show();
+  if (now.time) {
+    left = now.time; let prev = performance.now();
+    clock = setInterval(() => {
+      const t = performance.now(); left -= (t - prev) / 1000; prev = t;
+      $('tb').style.width = Math.max(0, left / now.time * 100) + '%';
+      if (left <= 0) end('Time.');
+    }, 100);
+  }
+  RUN[now.id]();
+}
+function end(line, extra) {
+  stop();
+  const top = score > best(now.id); if (top) store.set(now.id, score); show();
+  const again = el('button', { className: 'go', textContent: 'Play again', onclick: start });
+  stage.replaceChildren(el('div', { className: 'big', textContent: score }), el('p', { className: 'say', textContent: top ? `${line} That is your best yet.` : `${line} Your best is ${best(now.id)}.` }), ...(extra ? [extra] : []),
+    el('div', { className: 'row' }, again, el('button', { className: 'go alt', textContent: 'Another game', onclick: home })));
+  again.focus({ preventScroll: true });
+}
+
+const WORDS = [['MATATU','Always room for one more'],['CHAPATI','Round, soft, gone in a minute'],['MARKET','Loud on Saturdays'],['GIRAFFE','Sees the rain first'],['BRIDGE','Over the river'],['CHARGER','Somebody has borrowed it'],['FARMER','Up before the sun'],['PLANET','You are on one'],['WINDOW','Glass, but useful'],['GUITAR','Six strings'],['TEACHER','Eyes at the back of the head'],['PUZZLE','You are doing one'],['KITCHEN','Where guests end up'],['MIRROR','It copies you'],['BICYCLE','Two wheels, no fuel'],['COFFEE','Grown here, drunk everywhere'],['ORANGE','A fruit and a colour'],['THUNDER','Comes after the flash'],['SAFARI','A long journey'],['PENCIL','Forgives mistakes'],['LAPTOP','Where apps are made'],['MANGO','Best eaten over a sink'],['CASTLE','Made of stone or sand'],['JACKET','For cold mornings in Eldoret'],['NUMBER','Seven, for example'],['ROCKET','Straight up'],['SUGAR','Two spoons, please'],['TICKET','Keep it until you arrive']];
+const COLORS = [['RED','#d8102c'],['BLUE','#1b4dff'],['GREEN','#0a7a45'],['BLACK','#10243e'],['WHITE','#ffffff']];
+const ASK = ['What could you build from one old tyre?','An app your grandmother would use every day','A shop that only opens at night. What does it sell?','Ten ways to make a queue more fun','How would you explain the internet to a goat?','A new use for an umbrella','What should school teach on Fridays?','How could a small shop get a hundred new customers?','Something you could sell with only a phone and a bicycle','What would make rainy days better?','A holiday that does not exist yet','How do you stop people losing their keys?'];
+
+const RUN = {
+  path() {
+    let lives = 3, level = 1;
+    const say = el('p', { className: 'say' }), grid = el('div', { className: 'grid' });
+    stage.replaceChildren(say, grid);
+    const round = () => {
+      const n = level < 4 ? 3 : level < 9 ? 4 : 5, count = Math.min(2 + level, n * n - 3);
+      const want = new Set(shuffle([...Array(n * n).keys()]).slice(0, count)); let found = 0, open = false;
+      grid.style.gridTemplateColumns = `repeat(${n},1fr)`; say.textContent = `Look. ${count} squares.`;
+      const cells = [...Array(n * n).keys()].map(i => el('button', { ariaLabel: `Square ${i + 1}`, onclick() {
+        if (!open || cells[i].className) return;
+        if (want.has(i)) { cells[i].className = 'on'; if (++found === count) { open = false; score = level; show(); level++; say.textContent = pick(['Yes.', 'Sharp.', 'Got them all.']); later(round, 800); } return; }
+        cells[i].className = 'no'; lives--; say.textContent = lives ? `Not that one. ${lives} ${lives > 1 ? 'chances' : 'chance'} left.` : '';
+        if (!lives) { open = false; want.forEach(j => { if (!cells[j].className) cells[j].className = 'hid'; }); later(() => end('Good memory.'), 1300); }
+      } }));
+      grid.replaceChildren(...cells);
+      later(() => { want.forEach(i => cells[i].className = 'on'); later(() => { cells.forEach(c => c.className = ''); open = true; say.textContent = 'Your turn.'; }, 900 + count * 130); }, 500);
+    };
+    round();
+  },
+  sums() {
+    const q = el('div', { className: 'big' }), box = el('div', { className: 'ans' }); stage.replaceChildren(q, box);
+    const ask = () => {
+      const hard = Math.min(score, 20); let a, b, sign, r; const kind = rnd(hard > 5 ? 4 : 2);
+      if (kind === 0) { a = 3 + rnd(10 + hard * 3); b = 3 + rnd(10 + hard * 3); sign = '+'; r = a + b; }
+      else if (kind === 1) { b = 2 + rnd(9 + hard * 2); r = 2 + rnd(9 + hard * 2); a = b + r; sign = '−'; }
+      else if (kind === 2) { a = 2 + rnd(9); b = 2 + rnd(10); sign = '×'; r = a * b; }
+      else { b = 2 + rnd(8); r = 2 + rnd(10); a = b * r; sign = '÷'; }
+      q.textContent = `${a} ${sign} ${b}`;
+      const opts = new Set([r]); while (opts.size < 4) { const o = r + pick([-10, -3, -2, -1, 1, 2, 3, 10]); if (o >= 0) opts.add(o); }
+      let done = false;
+      const bs = shuffle([...opts]).map(o => el('button', { textContent: o, onclick(e) {
+        if (done) return; done = true; const ok = o === r; e.currentTarget.className = ok ? 'yes' : 'bad';
+        if (ok) add(1); else { left -= 3; bs.find(x => +x.textContent === r).className = 'yes'; } later(ask, ok ? 160 : 700);
+      } }));
+      box.replaceChildren(...bs); onKey = e => { const b = bs[+e.key - 1]; if (b) b.click(); };
+    };
+    ask();
+  },
+  words() {
+    let bag = shuffle(WORDS); const clue = el('p', { className: 'say' }), out = el('div', { className: 'let' }), inn = el('div', { className: 'let' });
+    const back = el('button', { className: 'go alt', textContent: 'Undo' }), skip = el('button', { className: 'go alt', textContent: 'Skip' });
+    stage.replaceChildren(clue, out, inn, el('div', { className: 'row' }, back, skip));
+    const next = () => {
+      if (!bag.length) bag = shuffle(WORDS);
+      const [word, hint] = bag.pop(); let mix; do mix = shuffle(word); while (mix.join('') === word);
+      const used = []; let lock = false; clue.textContent = hint;
+      const keys = mix.map((l, i) => el('button', { textContent: l, onclick() { put(i); } })); inn.replaceChildren(...keys);
+      const draw = () => { out.replaceChildren(...[...word].map((_, i) => el('span', { textContent: used[i] === undefined ? '' : mix[used[i]] }))); keys.forEach((k, i) => k.disabled = used.includes(i)); };
+      const put = i => {
+        if (lock || used.includes(i)) return; used.push(i); draw(); if (used.length < word.length) return;
+        lock = true; const ok = used.map(j => mix[j]).join('') === word;
+        [...out.children].forEach(s => s.style.background = ok ? '#0e8f5b' : '#e5263c'); if (ok) [...out.children].forEach(s => s.style.color = '#fff');
+        if (ok) { add(1); later(next, 550); } else later(() => { used.length = 0; lock = false; draw(); }, 600);
+      };
+      back.onclick = () => { if (!lock) { used.pop(); draw(); } };
+      skip.onclick = () => { if (lock) return; lock = true; clue.textContent = `It was ${word.toLowerCase()}.`; later(next, 900); };
+      onKey = e => { if (e.key === 'Backspace') return back.onclick(); const i = mix.findIndex((l, j) => l === e.key.toUpperCase() && !used.includes(j)); if (i >= 0) put(i); };
+      draw();
+    };
+    next();
+  },
+  ink() {
+    const w = el('div', { className: 'big' }); let match = false, lock = false, last = '';
+    const yes = el('button', { textContent: 'Match' }), no = el('button', { textContent: 'No match' }); no.style.fontSize = yes.style.fontSize = '25px';
+    stage.replaceChildren(w, el('div', { className: 'ans' }, yes, no));
+    const ask = () => {
+      let a, b; do { a = pick(COLORS); match = Math.random() < .5; b = match ? a : pick(COLORS.filter(c => c !== a)); } while (a[0] + b[0] === last);
+      last = a[0] + b[0]; lock = false; yes.className = no.className = ''; w.textContent = a[0]; w.style.color = b[1];
+    };
+    const say = (btn, v) => { if (lock) return; lock = true; const ok = v === match; btn.className = ok ? 'yes' : 'bad'; if (ok) add(1); else left -= 2; later(ask, ok ? 130 : 600); };
+    yes.onclick = () => say(yes, true); no.onclick = () => say(no, false);
+    onKey = e => { if (e.key === 'ArrowLeft') say(yes, true); if (e.key === 'ArrowRight') say(no, false); };
+    ask();
+  },
+  lights() {
+    const say = el('p', { className: 'say' }), grid = el('div', { className: 'grid' }); const n = 4;
+    const quit = el('button', { className: 'go alt', textContent: 'Finish', onclick: () => end(score ? 'Lights out.' : 'They are still on. Try again.') }), redo = el('button', { className: 'go alt', textContent: 'Start this one again' });
+    stage.replaceChildren(say, grid, el('div', { className: 'row' }, redo, quit)); grid.style.gridTemplateColumns = `repeat(${n},1fr)`;
+    const round = () => {
+      let on = Array(n * n).fill(false), moves = 0, done = false;
+      const flip = i => { const x = i % n, y = i / n | 0; [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([a, b]) => { const X = x + a, Y = y + b; if (X >= 0 && Y >= 0 && X < n && Y < n) on[Y * n + X] = !on[Y * n + X]; }); };
+      do shuffle([...Array(n * n).keys()]).slice(0, Math.min(2 + score, 7)).forEach(flip); while (!on.some(Boolean));
+      const first = [...on];
+      const cells = on.map((_, i) => el('button', { onclick() { if (done) return; flip(i); moves++; draw(); if (!on.some(Boolean)) { done = true; add(1); say.textContent = `Dark. ${moves} ${moves > 1 ? 'taps' : 'tap'}.`; later(round, 1300); } } }));
+      const draw = () => { cells.forEach((c, i) => { c.className = on[i] ? 'on' : ''; c.ariaLabel = `Lamp ${i + 1}, ${on[i] ? 'on' : 'off'}`; }); say.textContent = `Puzzle ${score + 1}. ${moves} ${moves === 1 ? 'tap' : 'taps'} so far.`; };
+      redo.onclick = () => { if (!done) { on = [...first]; moves = 0; draw(); } };
+      grid.replaceChildren(...cells); draw();
+    };
+    round();
+  },
+  storm() {
+    const q = pick(ASK), ideas = [], list = el('ul'), box = el('input', { placeholder: 'Type an idea, press Enter', maxLength: 120, autocomplete: 'off', ariaLabel: 'Your idea' });
+    const form = el('form', {}, box, el('button', { className: 'go', textContent: 'Add' }));
+    const draw = final => list.replaceChildren(...ideas.map(x => { const b = el('button', { type: 'button', textContent: x.t, disabled: !final }); b.ariaPressed = x.star; b.onclick = () => { x.star = !x.star; b.ariaPressed = x.star; }; return el('li', {}, b); }));
+    form.onsubmit = e => { e.preventDefault(); const t = box.value.trim(); if (!t) return; ideas.unshift({ t, star: false }); box.value = ''; add(1); draw(false); };
+    const finish = () => {
+      draw(true);
+      const note = el('output'), text = () => { const s = ideas.filter(x => x.star); return `${q}\n` + (s.length ? s : ideas).map(x => `- ${x.t}`).join('\n'); };
+      const copy = el('button', { className: 'go', textContent: 'Copy ideas', onclick: async () => { try { await navigator.clipboard.writeText(text()); note.textContent = 'Copied.'; } catch { note.textContent = 'Copy is blocked here. Select the text instead.'; } } });
+      const send = el('button', { className: 'go alt', textContent: 'Share on WhatsApp', onclick: () => { const url = 'https://wa.me/?text=' + encodeURIComponent(text()); if (inApp) location.href = url; else open(url, '_blank', 'noopener'); } });
+      end(ideas.length ? (ideas.length > 9 ? 'That is a storm.' : 'Tap the ones worth keeping.') : 'Blank page. It happens.', ideas.length ? el('div', { className: 'idea' }, el('b', { textContent: q }), list, el('div', { className: 'row' }, copy, send), note) : null);
+    };
+    stage.replaceChildren(el('div', { className: 'idea' }, el('h2', { textContent: q }), form, list, el('div', { className: 'row' }, el('button', { className: 'go alt', textContent: 'I am done', onclick: () => finish() }))));
+    box.focus({ preventScroll: true });
+    // keep the list when the clock runs out
+    clearInterval(clock); let prev = performance.now();
+    clock = setInterval(() => { const t = performance.now(); left -= (t - prev) / 1000; prev = t; $('tb').style.width = Math.max(0, left / now.time * 100) + '%'; if (left <= 0) finish(); }, 100);
+  }
+};
+
+$('quit').onclick = home;
+addEventListener('keydown', e => { if (e.key === 'Escape' && now) return home(); if (e.ctrlKey || e.metaKey || e.altKey || e.target.tagName === 'INPUT') return; if (onKey) onKey(e); });
+if (inApp) $('back').hidden = true; // the installed app has no website behind it
+// the phone's back button: true means it was used inside the game
+window.redmanBack = () => { if (!now) return false; home(); return true; };
+drawHome();
+if (GAMES[location.hash.slice(1)]) intro(location.hash.slice(1)); // a link straight to one game
+})();
+</script>
+</body>
+</html>
