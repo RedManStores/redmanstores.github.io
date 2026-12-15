@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<title>Bottle Window Chapel</title>
+<meta name="description" content="Sample church website: a stained glass window that sings. Each petal is a day of the week.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@500;700&family=Grenze:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--n:#10182e;--g:#f7b733;--l:#e9eefc}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--n);color:var(--l);font:20px/1.55 Grenze,Georgia,serif;overflow-x:clip}
+h1,h2{font-family:"Grenze Gotisch",Georgia,serif;font-weight:700;line-height:.95;margin:0}button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.win{min-height:calc(100vh - 44px);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px 5vw;align-items:center;padding:30px max(4vw,18px)}
+.win svg{width:100%;max-height:calc(100vh - 110px);display:block}.pane{cursor:pointer;stroke:#05080f;stroke-width:6;stroke-linejoin:round;opacity:.2;transition:opacity .5s}.pane:hover{opacity:.6}.pane.on{opacity:1}
+h1{font-size:clamp(54px,7.6vw,122px)}.win p{max-width:38ch}.dayb{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0}.dayb button,.all{min-height:48px;padding:4px 18px;background:none;border:2px solid #8fa3d6;border-radius:24px 24px 4px 4px;font-weight:600}.dayb [aria-pressed=true]{background:var(--g);border-color:var(--g);color:#1a1204}
+.info{min-height:9.5em}.info h2{font-size:clamp(32px,3.4vw,50px);color:var(--g)}.info ul{list-style:none;padding:0;margin:10px 0}.info li{display:grid;grid-template-columns:90px 1fr;gap:12px;padding:6px 0;border-bottom:1px solid #ffffff2e}.all{background:#fff;color:var(--n);border-color:#fff}
+.tale{background:linear-gradient(#0f6a6a,#0a4c58);padding:clamp(60px,10vw,140px) max(4vw,18px)}.tale h2{font-size:clamp(42px,6vw,94px);max-width:13ch}.tale div{columns:2 320px;column-gap:6vw;margin-top:34px;font-size:22px}.tale p{margin:0 0 1em}.tale p:first-child::first-letter{font:700 5.2em/.74 "Grenze Gotisch",Georgia;float:left;padding:.06em .08em 0 0;color:var(--g)}
+.come{padding:clamp(50px,8vw,100px) max(4vw,18px);display:grid;grid-template-columns:repeat(3,1fr);gap:30px}.come h2{font-size:38px;color:var(--g)}.come p{margin:8px 0 0;max-width:32ch}
+@media(max-width:860px){.win,.come{grid-template-columns:minmax(0,1fr)}.win svg{max-height:none}}
+</style>
+</head>
+<body><script src="../ribbon.js" data-name="Bottle Window Chapel"></script>
+<main>
+<section class="win"><svg viewBox="-310 -310 620 620" role="img" aria-label="Round stained glass window with seven petals, one for each day"><circle r="306" fill="#2c3550"/><circle r="292" fill="#05080f"/><g id="w"></g></svg>
+<div><h1>Touch the glass.</h1><p>Every petal is a day at our chapel, and every piece of glass has a note. Wake the whole window and it sings.</p><div class="dayb" id="b"></div><div class="info" id="i" aria-live="polite"></div><button class="all" id="all">Wake the whole window</button></div></section>
+<section class="tale"><h2>The storm took our window. The bar gave us a new one.</h2><div><p>When the long rains came in 1998, the wind came down the valley and took every pane out of the chapel. Glass was expensive. Faith was free, but it let the rain in.</p><p>On the Monday, Mzee Barasa from the bar across the road arrived with a wheelbarrow of empty bottles. Green ones, brown ones, and two blue ones he had been saving. He said he would not come in. He only wanted to leave them by the door.</p><p>It took the youth group seven months to cut and fit them. Nobody had done it before, which is why Wednesday is slightly crooked.</p><p>Mzee Barasa came to see it when the sun was right. He sat at the back. He has sat at the back every Sunday since, under the blue ones.</p></div></section>
+<section class="come"><div><h2>First time?</h2><p>Come as you are. Sit anywhere, except the last seat at the back. That one is taken.</p></div><div><h2>Need a hand?</h2><p>The door is open every afternoon. You can talk, or you can just sit in the coloured light.</p></div><div><h2>Give</h2><p>A real site would put your paybill or till number here, with a thank you message.</p></div></section>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg',D=[['Sunday',[['8:00','Quiet service, no microphones'],['10:30','Loud service, all the microphones'],['13:00','Lunch under the tree']]],['Monday',[['17:00','Football, under fifteens'],['18:30','Bible reading at Mama Ruth’s']]],['Tuesday',[['14:00','Free homework help'],['18:00','Men’s group, with tea']]],['Wednesday',[['13:00','Midday prayer, half an hour'],['18:00','Sewing group']]],['Thursday',[['17:30','Choir practice. Neighbours have been warned']]],['Friday',[['18:00','Youth night'],['21:00','Night prayer, once a month']]],['Saturday',[['9:00','Cleaning day, bring a broom'],['11:00','Weddings, when somebody is brave']]]];
+const C=['#f7b733','#2fb673','#1f8fe0','#a25a1c','#e2503f','#7fd1e8','#8bc34a','#6a5be0','#f08a24'],N=[261.6,293.7,329.6,392,440,523.3,587.3],P=[];let A;
+const sing=(d,r,at=0)=>{try{A=A||new AudioContext();const t=A.currentTime+at,g=A.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.11,t+.06);g.gain.exponentialRampToValueAtTime(.0001,t+1.7);g.connect(A.destination);[1,2].forEach((m,k)=>{const o=A.createOscillator();o.type=k?'sine':'triangle';o.frequency.value=N[d]*[1,1.5,2][r]*m/(r>1?2:1);o.connect(g);o.start(t);o.stop(t+1.8)})}catch{}};
+const pt=(a,r)=>`${(Math.sin(a)*r).toFixed(1)} ${(-Math.cos(a)*r).toFixed(1)}`,S=Math.PI*2/7;
+for(let d=0;d<7;d++){const a=d*S-S/2,m=a+S/2,z=a+S,sh=[[0,`M0 0L${pt(a,92)}Q${pt(m,124)} ${pt(z,92)}z`],[1,`M${pt(a,92)}Q${pt(m,124)} ${pt(z,92)}L${pt(m+S*.3,196)}L${pt(m,150)}L${pt(m-S*.3,196)}z`],[2,`M${pt(m,150)}L${pt(m+S*.3,196)}Q${pt(m+S*.3,262)} ${pt(m,286)}Q${pt(m-S*.3,262)} ${pt(m-S*.3,196)}z`],[1,`M${pt(z,92)}L${pt(z+S*.2,196)}A196 196 0 0 0 ${pt(z-S*.2,196)}z`],[2,`M${pt(z-S*.2,196)}A196 196 0 0 1 ${pt(z+S*.2,196)}Q${pt(z+S*.17,262)} ${pt(z+S*.06,288)}L${pt(z-S*.06,288)}Q${pt(z-S*.17,262)} ${pt(z-S*.2,196)}z`]];
+ sh.forEach(([r,p],k)=>{const e=document.createElementNS(NS,'path');e.setAttribute('d',p);e.setAttribute('fill',C[(d*2+k*3)%9]);e.setAttribute('class','pane');e.onclick=()=>{e.classList.toggle('on');sing(d,r);show(d,1)};$('w').append(e);P.push([e,d,r])})}
+const show=(d,keep)=>{if(!keep)P.forEach(([e,x])=>e.classList.toggle('on',x===d));$('i').innerHTML=`<h2>${D[d][0]}</h2><ul>${D[d][1].map(q=>`<li><b>${q[0]}</b><span>${q[1]}</span></li>`).join('')}</ul>`;[...$('b').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===d))};
+D.forEach((q,d)=>{const b=document.createElement('button');b.textContent=q[0];b.onclick=()=>{show(d);[0,1,2].forEach(r=>sing(d,r,r*.16))};$('b').append(b)});
+$('all').onclick=()=>{P.forEach(([e])=>e.classList.remove('on'));P.forEach(([e,d,r],k)=>setTimeout(()=>{e.classList.add('on');if(k%5===0)sing(d,r)},matchMedia('(prefers-reduced-motion:reduce)').matches?0:k*75))};show(0);
+}
+</script>
+</body></html>

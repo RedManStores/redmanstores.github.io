@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<title>Keki Tatu Bakery</title>
+<meta name="description" content="Sample bakery website: build a cake tier by tier, write on it and see the price.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Modak&family=Karla:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light;--pis:#c5e0a5;--choc:#3a1712;--ras:#c3134f;--ice:#ffd3e2}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--pis);color:var(--choc);font:18px/1.55 Karla,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Modak,Impact,sans-serif;font-weight:400;line-height:.92;margin:0}button,input{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid #0b4fd6;outline-offset:3px}
+.kit{display:grid;grid-template-columns:1.25fr 1fr;min-height:calc(100vh - 44px)}
+.stage{padding:28px max(4vw,18px) 0;display:flex;flex-direction:column}h1{font-size:clamp(50px,7.4vw,116px);color:var(--ras)}.stage p{margin:10px 0 0;max-width:36ch;font-weight:600}
+.stage svg{width:100%;max-height:62vh;margin-top:auto;display:block}.bob{animation:b .5s}@keyframes b{40%{transform:translateY(-12px)}}
+.order{background:#fff;padding:34px max(3vw,18px) 40px;display:flex;flex-direction:column;gap:20px}
+fieldset{border:0;margin:0;padding:0}legend,.lab{font-weight:800;padding:0;margin-bottom:8px;display:block}.o{display:flex;flex-wrap:wrap;gap:8px}
+.o button{min-height:48px;padding:6px 18px;border-radius:24px;border:2px solid var(--choc);background:#fff;font-weight:600}.o [aria-pressed=true]{background:var(--choc);color:#fff}
+.o.c button{width:50px;padding:0;background:var(--d)}.o.c [aria-pressed=true]{box-shadow:0 0 0 3px #fff inset;border-width:4px}
+input{width:100%;min-height:52px;border:2px solid var(--choc);border-radius:14px;padding:8px 16px;background:#fff}
+.sum{border-top:3px dashed var(--choc);padding-top:18px;margin-top:auto;display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap}.sum b{font:400 46px/1 Modak,Impact;color:var(--ras);display:block}
+.go{border:0;background:var(--ras);color:#fff;min-height:56px;padding:6px 30px;border-radius:28px;font-weight:800}.go:hover{background:#9d0c3e}
+.rec{background:var(--ras);color:#fff;padding:clamp(56px,9vw,120px) max(4vw,18px)}.rec h2{font-size:clamp(40px,6vw,88px);max-width:13ch}.rec .g{display:grid;grid-template-columns:1fr 2fr;gap:30px 6vw;margin-top:40px}.rec ul{list-style:none;margin:0;padding:0}.rec li{padding:9px 0;border-bottom:2px solid #ffffff44;font-weight:600}
+.rec ol{margin:0;padding:0;list-style:none;counter-reset:s;display:grid;gap:26px}.rec ol li{border:0;padding:0 0 0 66px;position:relative;font-weight:400;counter-increment:s;max-width:60ch}.rec ol li::before{content:counter(s);position:absolute;left:0;top:-6px;font:400 52px/1 Modak,Impact;color:var(--ice)}
+footer{padding:44px max(4vw,18px);display:flex;flex-wrap:wrap;gap:14px 60px;font-weight:600}footer b{display:block;font:400 26px/1 Modak,Impact}
+@media(max-width:900px){.kit,.rec .g{grid-template-columns:minmax(0,1fr)}.stage svg{margin-top:14px}}
+@media(prefers-reduced-motion:reduce){.bob{animation:none}}
+</style>
+</head>
+<body><script src="../ribbon.js" data-name="Keki Tatu Bakery"></script>
+<main>
+<section class="kit">
+  <div class="stage"><h1>You draw it. We bake it.</h1><p>Stack the tiers, choose the icing and write what needs to be said.</p>
+    <svg viewBox="0 0 600 560" role="img" aria-label="Your cake"><g id="cake"></g><text id="say" x="300" y="474" text-anchor="middle" font-family="Modak,Impact" font-size="34" fill="#3a1712"></text></svg></div>
+  <form class="order" id="f">
+    <fieldset><legend>How tall?</legend><div class="o" data-k="tiers"></div></fieldset>
+    <fieldset><legend>Inside</legend><div class="o" data-k="inside"></div></fieldset>
+    <fieldset><legend>Icing</legend><div class="o c" data-k="icing"></div></fieldset>
+    <fieldset><legend>On top</legend><div class="o" data-k="top"></div></fieldset>
+    <label><span class="lab">Write on it</span><input id="w" maxlength="18" value="Hongera Mama!"></label>
+    <div class="sum"><div aria-live="polite"><b id="p"></b><span id="n"></span></div><button class="go">Order this cake</button></div>
+    <span id="ok" role="status"></span>
+  </form>
+</section>
+<section class="rec"><h2>Recipe for one bakery</h2><div class="g">
+  <ul><li>3 sisters, not speaking</li><li>1 oven, borrowed</li><li>40 eggs</li><li>1 wedding on Saturday</li><li>Salt, by accident</li></ul>
+  <ol><li>Take three sisters who argued at a funeral in 2016. Leave to stand for two years.</li><li>Add a cousin’s wedding and a baker who has switched off his phone. Place all three sisters in one kitchen on a Thursday night.</li><li>Each sister bakes a cake her own way and refuses to throw it out. Stack them. That is why ours has three tiers.</li><li>Discover on Saturday that the middle one has salt in it. Watch two hundred guests ask for more of the middle one.</li><li>Open a shop. Argue daily, about cake only. Serves one town.</li></ol></div></section>
+</main>
+<footer><div><b>Keki Tatu</b>Next to the post office</div><div><b>Open</b>Tuesday to Sunday, 7 to 6</div><div><b>Notice</b>Two days for small cakes, a week for tall ones</div></footer>
+<script>
+{
+const $=i=>document.getElementById(i),O={tiers:[[1,'One tier'],[2,'Two'],[3,'Three']],inside:[['#f6d27a','Vanilla'],['#5a2a1c','Chocolate'],['#f0913a','Carrot'],['#b8202f','Red velvet']],icing:[['#ffd3e2','pink'],['#ffffff','white'],['#8fd3e8','blue'],['#ffe066','yellow'],['#b79be0','lilac'],['#5a2a1c','chocolate']],top:[['berries','Strawberries'],['candles','Candles'],['roses','Roses'],['goat','A sugar goat']]};
+const s={tiers:3,inside:'#f6d27a',icing:'#ffd3e2',top:'berries'},W=[430,318,206],B=[0,1800,4200,7500],F=[0,12,35,70],X={berries:300,candles:150,roses:600,goat:1200};
+const T={
+ berries:y=>[-58,-20,20,58].map((d,i)=>`<g transform="translate(${300+d} ${y-(i%3?30:22)})"><path d="M0 30Q-24 6-16-8 0-18 16-8 24 6 0 30z" fill="#d9152f"/><path d="M-14-10L0-4 14-10 6-18 0-12-6-18z" fill="#2f8a3b"/><path d="M-6 2v3M6 2v3M0 12v3" stroke="#ffe9a8" stroke-width="3"/></g>`).join(''),
+ candles:y=>[-60,-30,0,30,60].map((d,i)=>`<path d="M${300+d} ${y}v-52" stroke="${['#c3134f','#0b4fd6','#f0913a'][i%3]}" stroke-width="10"/><path d="M${300+d} ${y-84}q13 18 0 28-13-10 0-28z" fill="#ffb000"/>`).join(''),
+ roses:y=>[-52,0,52].map((d,i)=>`<g transform="translate(${300+d} ${y-20-(i==1)*14})"><circle r="27" fill="#c3134f"/><path d="M-15 2a15 15 0 1 1 15 15M-7 1a7 7 0 1 1 8 7" fill="none" stroke="#ffd3e2" stroke-width="5"/><path d="M18 18q22 2 26-12-20-4-26 12z" fill="#2f8a3b"/></g>`).join(''),
+ goat:y=>`<g transform="translate(248 ${y-92})" fill="#fff" stroke="#3a1712" stroke-width="5" stroke-linejoin="round"><path d="M14 92V50Q14 34 30 34h44l14-22q16-6 24 6l4 14-18 8-8 20v32H78V68H30v24z"/><path d="M90 12Q84-6 70-6M98 10Q98-8 86-14" fill="none"/><circle cx="104" cy="20" r="2"/><path d="M104 40l-4 14" fill="none"/></g>`};
+function draw(){
+ let y=516,h='<ellipse cx="300" cy="522" rx="280" ry="26" fill="#3a1712"/><ellipse cx="300" cy="514" rx="270" ry="20" fill="#fff"/>';
+ for(let i=0;i<s.tiers;i++){const w=W[i+3-s.tiers-(s.tiers<3?(3-s.tiers):0)],x=300-w/2,t=y-112,n=Math.round(w/43),st=w/n;let d=`M${x} ${t+14}q0-14 14-14h${w-28}q14 0 14 14v26`;for(let k=0;k<n;k++)d+=`q${-st/2} ${k%2?44:24} ${-st} 0`;
+  h+=`<rect x="${x+5}" y="${t+6}" width="${w-10}" height="106" rx="10" fill="${s.inside}"/><path d="M${x+5} ${t+66}h${w-10}" stroke="${s.icing}" stroke-width="11"/><path d="${d}z" fill="${s.icing}"/>`;
+  for(let k=0;k<w/22;k++)h+=`<path d="M${x+18+(k*47)%(w-36)} ${t+10+(k*13)%20}l6 5" stroke="${['#c3134f','#0b4fd6','#2f8a3b'][k%3]}" stroke-width="5" stroke-linecap="round"/>`;
+  y=t}
+ $('cake').innerHTML=h+T[s.top](y+4);$('say').textContent=$('w').value;$('say').setAttribute('fill',s.inside==='#5a2a1c'||s.inside==='#b8202f'?'#fff':'#3a1712');$('say').setAttribute('y',504);
+ $('p').textContent='KES '+(B[s.tiers]+X[s.top]+(s.inside==='#b8202f'?400:0)).toLocaleString();$('n').textContent=`Feeds about ${F[s.tiers]} people`;$('ok').textContent='';
+ document.querySelectorAll('.o button').forEach(b=>b.setAttribute('aria-pressed',String(s[b.parentNode.dataset.k])===b.dataset.v))}
+document.querySelectorAll('.o').forEach(o=>O[o.dataset.k].forEach(([v,l])=>{const b=document.createElement('button');b.type='button';b.dataset.v=v;if(o.classList.contains('c')){b.style.setProperty('--d',v);b.ariaLabel=l}else b.textContent=l;b.onclick=()=>{s[o.dataset.k]=v;draw();const c=$('cake');c.classList.remove('bob');void c.getBoundingClientRect();c.classList.add('bob')};o.append(b)}));
+$('w').oninput=draw;$('f').onsubmit=e=>{e.preventDefault();$('ok').textContent='On a real site this order reaches the kitchen. This one is a sample, so no eggs were harmed.'};draw();
+}
+</script>
+</body></html>

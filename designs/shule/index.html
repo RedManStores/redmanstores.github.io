@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<title>Mwanzo Hill School</title>
+<meta name="description" content="Sample school website: drag through a school day, read the reports and work out the fees.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schoolbell&family=Andika:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light;--bd:#1f5a43;--dk:#12382a;--ch:#f4f7ee;--ye:#ffd84a;--bl:#1f4fb8}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:#fff;color:#15261f;font:18px/1.6 Andika,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.hand{font-family:Schoolbell,"Comic Sans MS",cursive;font-weight:400;line-height:1.05;margin:0}button,select{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid #ff7a00;outline-offset:3px}
+.day{background:var(--bd);color:var(--ch);border:18px solid #b9763a;padding:clamp(20px,3.4vw,52px)}.top{display:grid;grid-template-columns:1.15fr 1fr;gap:20px 5vw;align-items:center}h1{font-size:clamp(44px,6.6vw,100px)}
+.clk{font:400 clamp(54px,7vw,104px)/1 Schoolbell,cursive;color:var(--ye)}.day h2{font-size:clamp(28px,3vw,42px)}.say{min-height:8.6em}.say p{margin:8px 0 0;max-width:42ch}
+.day svg{width:100%;display:block;margin-top:14px}input[type=range]{width:100%;height:48px;accent-color:var(--ye)}.day label{display:block;font-weight:700}
+.rep{padding:clamp(56px,8vw,110px) max(4vw,18px);background:#fff repeating-linear-gradient(#0000 0 39px,#bcd3f2 39px 41px)}.rep h2{font-size:clamp(38px,5vw,74px);color:var(--bl)}.rep>p{max-width:52ch;background:#fff}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:34px}
+.cards article{background:#fff;border:3px solid var(--bl);padding:24px}.cards h3{margin:0;font-size:20px}.cards dl{display:grid;grid-template-columns:1fr auto;margin:14px 0;gap:4px}.cards dd{margin:0;font-weight:700}.cards .hand{color:#c4202f;font-size:25px;line-height:1.25}
+.fee{background:var(--ye);padding:clamp(50px,8vw,100px) max(4vw,18px);display:grid;grid-template-columns:1fr 1fr;gap:30px 6vw}.fee h2{font-size:clamp(38px,5vw,74px)}.fee form{display:grid;gap:14px;align-content:start}select{width:100%;min-height:52px;border:3px solid;background:#fff;padding:6px 12px;border-radius:0}.ck{display:flex;gap:12px;align-items:center;min-height:46px}.ck input{width:26px;height:26px;accent-color:var(--bd)}.sum{font:400 clamp(46px,6vw,84px)/1 Schoolbell,cursive}
+footer{background:var(--dk);color:#fff;padding:36px max(4vw,18px);display:flex;flex-wrap:wrap;gap:10px 60px}
+@media(max-width:860px){.top,.cards,.fee{grid-template-columns:minmax(0,1fr)}.day{border-width:10px}}
+</style>
+</head>
+<body><script src="../ribbon.js" data-name="Mwanzo Hill School"></script>
+<main>
+<section class="day"><div class="top"><div><h1>Mwanzo Hill School</h1><p>Spend a whole day with us. Move the chalk line to change the time.</p></div><div class="say" aria-live="polite"><div class="clk" id="c"></div><h2 id="t"></h2><p id="d"></p></div></div>
+<svg viewBox="0 0 1200 330" role="img" aria-label="The school through the day"><circle id="sun" r="30" fill="#ffd84a"/><g fill="none" stroke="#f4f7ee" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 300q300-34 600-16t580 8"/><path d="M380 286V170h380v116M360 172l60-56h300l60 56zM545 286v-74h50v74"/><path d="M420 196h74v46h-74zM646 196h74v46h-74zM457 196v46M683 196v46"/><path d="M900 288V90M900 92q40-16 76 2t54-4v52q-24 14-54 4t-76-2z"/><path d="M150 288v-66M150 222q-58-2-50-46 6-42 50-44 46 2 52 42 6 46-52 48z"/></g><g id="kid"></g></svg>
+<label>Time of day<input type="range" id="r" min="0" max="100" value="0"></label></section>
+<section class="rep"><h2>Three reports, one pupil</h2><p>Every school says it changes children. We kept the paperwork.</p><div class="cards">
+<article><h3>Wanjala B., Grade 1</h3><dl><dt>Maths</dt><dd>41</dd><dt>Reading</dt><dd>38</dd><dt>Talking</dt><dd>100</dd></dl><p class="hand">Has told the whole class our roof is made of biscuits. Two children have tried it.</p></article>
+<article><h3>Wanjala B., Grade 4</h3><dl><dt>Maths</dt><dd>67</dd><dt>Reading</dt><dd>80</dd><dt>Talking</dt><dd>100</dd></dl><p class="hand">Now writes the stories down. I was late to lunch because I had to know how it ended.</p></article>
+<article><h3>Wanjala B., Teacher</h3><dl><dt>Maths</dt><dd>Good</dd><dt>Reading</dt><dd>Teaches it</dd><dt>Talking</dt><dd>100</dd></dl><p class="hand">Came back to teach Grade 1. Told them about the biscuit roof. We have bought a longer ladder.</p></article></div></section>
+<section class="fee"><div><h2>Fees without surprises</h2><p>Choose what your child needs. This is the full amount for one term, with nothing hiding behind it.</p></div><form id="f"><label>Class<select id="g"><option value="9500">Playgroup and PP</option><option value="14000" selected>Grade 1 to 3</option><option value="17500">Grade 4 to 6</option><option value="22000">Junior school</option></select></label><label class="ck"><input type="checkbox" value="5200" checked>Hot lunch every day</label><label class="ck"><input type="checkbox" value="7000">School bus</label><label class="ck"><input type="checkbox" value="24000">Boarding</label><div class="sum" id="s" aria-live="polite"></div></form></section>
+</main>
+<footer><span>Mwanzo Hill School</span><span>Visiting day: first Friday of the month</span><span>Bring the child. We already like them.</span></footer>
+<script>
+{
+const $=i=>document.getElementById(i),D=[[420,'The gate','Mr Simiyu greets every child by name. He has four hundred and twelve names and has been wrong once.'],[480,'Assembly','One song, one joke, one notice about the goat on the football pitch.'],[540,'Maths','Grade 4 measures the school with a piece of rope. It is nine ropes long.'],[630,'Break','Twenty minutes. Somebody will lose a shoe. Somebody else will find two.'],[660,'Science','We plant beans in old tins and write their names on them. Yes, the beans have names.'],[770,'Lunch','Githeri today. The queue is very quiet, which is how you know it is good.'],[840,'Reading hour','The whole school reads, including the cook and the head teacher.'],[915,'Games','Football, netball, chess under the tree. The goat is still on the pitch.'],[975,'Home time','Bags, buses and one last question that takes ten minutes to answer.']];
+const up=()=>{const r=+$('r').value,m=420+Math.round(r*5.7/5)*5,q=D.filter(x=>x[0]<=m).pop(),h=Math.floor(m/60),a=Math.PI*(r/100);$('c').textContent=`${(h+11)%12+1}:${String(m%60).padStart(2,'0')} ${h<12?'am':'pm'}`;$('t').textContent=q[1];$('d').textContent=q[2];$('sun').setAttribute('cx',600-Math.cos(a)*540);$('sun').setAttribute('cy',250-Math.sin(a)*205);
+const out=[630,915,420,975].includes(q[0]),n=out?11:3;let k='';for(let i=0;i<n;i++){const x=out?(i*97+m*1.7)%1080+60:250+i*46,y=out?268+(i%3)*9:280,l=(i+m/5)%2?7:-7;k+=`<g transform="translate(${x} ${y})" stroke="${['#ffd84a','#ff9b9b','#9fd4ff'][i%3]}" stroke-width="5" stroke-linecap="round" fill="none"><circle cy="-34" r="8"/><path d="M0-26V-8M0-8L${-l} 8M0-8L${l} 8M0-20l-11 ${l}M0-20l11 ${-l}"/></g>`}$('kid').innerHTML=k};
+$('r').oninput=up;up();const fee=()=>{let s=+$('g').value;document.querySelectorAll('.ck input:checked').forEach(c=>s+=+c.value);$('s').textContent='KES '+s.toLocaleString()};$('f').oninput=fee;$('f').onsubmit=e=>e.preventDefault();fee();
+}
+</script>
+</body></html>

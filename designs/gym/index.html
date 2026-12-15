@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<title>Chuma Yard Gym</title>
+<meta name="description" content="Sample gym website: load the bar, try the lift and see the week’s classes.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Familjen+Grotesk:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light;--con:#c9ced1;--ir:#14171a;--b:#1c57c9;--y:#f4c21b}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--con);color:var(--ir);font:18px/1.5 "Familjen Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.kg{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:900;line-height:.86;margin:0;text-transform:uppercase}button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px solid #1c57c9;outline-offset:3px}
+.yard{min-height:calc(100vh - 44px);display:grid;grid-template-rows:auto 1fr auto;padding:24px max(4vw,18px) 0;overflow:hidden}.hd{display:flex;justify-content:space-between;align-items:start;gap:20px 5vw;flex-wrap:wrap}h1{font-size:clamp(50px,8.4vw,138px);max-width:9ch}.hd>div{margin-left:auto;text-align:right}.kg{font-size:clamp(74px,14vw,230px)}.kg small{font-size:.3em}.cmp{font-weight:700;font-size:20px;min-height:1.5em}
+.yard>svg{width:100%;align-self:end;display:block;max-height:46vh}#bar{transition:transform .7s cubic-bezier(.3,1.3,.5,1)}#bar.up{transform:translateY(-36px)}#bar.no{animation:n .5s 2}@keyframes n{30%{transform:translateY(-9px)}60%{transform:translateY(0)}}
+.rack{background:var(--ir);color:#fff;margin:0 calc(max(4vw,18px)*-1);padding:18px max(4vw,18px);display:flex;flex-wrap:wrap;gap:12px;align-items:center}.rack span{display:flex;flex-wrap:wrap;gap:10px}.pl{width:66px;height:66px;border-radius:50%;border:5px solid #ffffff55;background:var(--c);color:var(--t);font:900 25px/1 "Big Shoulders Display",Impact}.pl:hover{border-color:#fff}.lift{margin-left:auto;min-height:60px;padding:4px 34px;border:0;background:#fff;color:var(--ir);font-weight:700;font-size:20px}.lift:hover{background:var(--y)}.strip{min-height:48px;background:none;border:2px solid #fff;padding:4px 18px}
+.wk{background:var(--b);color:#fff;padding:clamp(54px,8vw,110px) max(4vw,18px)}.wk h2{font-size:clamp(46px,7vw,110px)}.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0}.tabs button{min-height:48px;min-width:64px;border:2px solid #fff;background:none;font-weight:700}.tabs [aria-pressed=true]{background:#fff;color:var(--b)}.wk ul{list-style:none;margin:0;padding:0;min-height:170px}.wk li{display:grid;grid-template-columns:130px 1fr auto;gap:6px 20px;border-top:2px solid #ffffff66;padding:16px 0;align-items:baseline}.wk li b{font:900 clamp(28px,3.4vw,46px)/1 "Big Shoulders Display",Impact;text-transform:uppercase}
+.sty{padding:clamp(54px,8vw,110px) max(4vw,18px)}.sty h2{font-size:clamp(46px,7vw,110px);max-width:12ch}.sty div{margin-top:36px}.sty article{display:grid;grid-template-columns:minmax(150px,24vw) 1fr;gap:10px 30px;align-items:center;padding:14px 0}.sty article b{font:900 clamp(40px,5.4vw,84px)/1 "Big Shoulders Display",Impact;background:var(--c);color:var(--t);border-radius:999px;text-align:center;padding:.16em .1em}.sty p{margin:0;max-width:54ch;font-size:20px}
+.pay{background:var(--y);padding:40px max(4vw,18px);display:flex;flex-wrap:wrap;gap:20px 60px}.pay b{display:block;font:900 40px/1 "Big Shoulders Display",Impact}
+@media(max-width:620px){.wk li{grid-template-columns:70px 1fr}.wk li span:last-child{grid-column:2}.lift{margin-left:0;flex:1}.sty article{grid-template-columns:minmax(0,1fr)}.sty article b{justify-self:start;padding-inline:.5em}}
+@media(prefers-reduced-motion:reduce){#bar{transition:none}#bar.no{animation:none}}
+</style>
+</head>
+<body><script src="../ribbon.js" data-name="Chuma Yard Gym"></script>
+<main>
+<section class="yard"><div class="hd"><h1>Load the bar.</h1><div aria-live="polite"><div class="kg"><span id="k"></span><small> kg</small></div><div class="cmp" id="c"></div></div></div>
+<svg viewBox="0 0 1200 330" role="img" aria-label="Barbell"><path d="M380 330V196h24v134M796 330V196h24v134M350 330h84M766 330h84" fill="#14171a" stroke="#14171a" stroke-width="10"/><g id="bar"><path d="M60 184h1080" stroke="#5d666c" stroke-width="14"/><path d="M60 184h220M920 184h220" stroke="#8b959b" stroke-width="22"/><path d="M280 162v44M920 162v44" stroke="#14171a" stroke-width="14"/><g id="pl"></g></g></svg>
+<div class="rack"><b>Add to both sides</b><span id="ps"></span><button class="strip" id="s">Strip the bar</button><button class="lift" id="l">Lift it</button></div></section>
+<section class="wk"><h2>This week</h2><div class="tabs" id="t"></div><ul id="u" aria-live="polite"></ul></section>
+<section class="sty"><h2>How heavy is a beginning?</h2><div id="q"></div></section>
+<section class="pay"><div><b>300 a day</b>Walk in, lift, go home</div><div><b>2,500 a month</b>Every class, every day</div><div><b>Free</b>Your first morning, and the tea after it</div></section>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),P=[[25,'#d8232f','#fff',138],[20,'#1c57c9','#fff',138],[15,'#f4c21b','#14171a',122],[10,'#177a43','#fff',104],[5,'#ffffff','#14171a',78]],on=[20,10];
+const CMP=[[20,'Just the bar. Everybody starts here.'],[30,'A full jerrican and a bit.'],[50,'A bag of cement.'],[70,'One goat that does not want to go.'],[90,'A bag of maize.'],[120,'A boda boda, without the rider.'],[180,'A boda boda, with the rider.'],[200,'Two brothers and a sofa.'],[240,'A cow that is still young.'],[300,'Please call somebody.']];
+const kg=()=>20+on.reduce((s,x)=>s+x*2,0);
+const draw=()=>{let h='',x=0;on.forEach(w=>{const p=P.find(q=>q[0]===w),th=w>9?26:18;[270-x-th,930+x].forEach(X=>h+=`<rect x="${X}" y="${184-p[3]}" width="${th}" height="${p[3]*2}" rx="7" fill="${p[1]}" stroke="#14171a" stroke-width="4"/>`);x+=th+3});$('pl').innerHTML=h;$('k').textContent=kg();$('c').textContent=CMP.filter(q=>q[0]<=kg()).pop()[1];$('bar').setAttribute('class','')};
+P.forEach(([w,c,t])=>{const b=document.createElement('button');b.className='pl';b.style.cssText=`--c:${c};--t:${t}`;b.textContent=w;b.ariaLabel=`Add ${w} kilo plates`;b.onclick=()=>{if(on.length<7){on.push(w);on.sort((a,z)=>z-a);draw()}else $('c').textContent='No more space on the bar.'};$('ps').append(b)});
+let tm;$('s').onclick=()=>{on.length=0;draw()};$('l').onclick=()=>{const b=$('bar');b.setAttribute('class','');void b.getBoundingClientRect();clearTimeout(tm);if(kg()>180){b.setAttribute('class','no');$('c').textContent='It moved. We all saw it. Nearly.'}else{b.setAttribute('class','up');$('c').textContent='Up! Coach Awuor nodded. She never nods.';tm=setTimeout(()=>b.setAttribute('class',''),1500)}};
+const D={Mon:[['6:00','First Iron','Beginners, light bar'],['18:00','Heavy Monday','Squats and silence']],Tue:[['6:00','Skipping Club','Rope provided'],['17:30','Mamas Who Lift','Children welcome, they count']],Wed:[['12:30','Lunch Lift','Thirty minutes, then eat'],['18:00','Boxing','Bags only, no faces']],Thu:[['6:00','First Iron','Beginners, light bar'],['18:00','Pull Day','Bring gloves or bring courage']],Fri:[['17:00','Tractor Tyre Hour','You flip it, it flips you'],['18:30','Music Loud','Any lift you like']],Sat:[['7:00','Yard Day','Everybody, all weights'],['10:00','Tea','Compulsory']]};
+const day=d=>{$('u').innerHTML=D[d].map(x=>`<li><span>${x[0]}</span><b>${x[1]}</b><span>${x[2]}</span></li>`).join('');[...$('t').children].forEach(b=>b.setAttribute('aria-pressed',b.textContent===d))};Object.keys(D).forEach(d=>{const b=document.createElement('button');b.textContent=d;b.onclick=()=>day(d);$('t').append(b)});day('Mon');
+$('q').innerHTML=[[5,'Two paint tins filled with cement and a broomstick. Awuor lifted them behind her mother’s kitchen, where nobody could laugh.'],[10,'The neighbours looked over the wall and laughed. Then one of them asked if he could try.'],[15,'Six people came every morning. The broomstick broke. A welder in town made a real bar and asked to be paid in training.'],[20,'The kitchen yard was full, so they cleared the old timber yard next door. The sign still says timber.'],[25,'Awuor went to the nationals and came third. She hung the medal on the first paint tin. It is by the door. Touch it on your way in.']].map(([w,t])=>{const p=P.find(q=>q[0]===w);return `<article><b style="--c:${p[1]};--t:${p[2]}">${w} kg</b><p>${t}</p></article>`}).join('');draw();
+}
+</script>
+</body></html>
