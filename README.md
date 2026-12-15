@@ -1,6 +1,6 @@
 # RedMan website
 
-The portfolio of Mark Njoroge (RedMan), live at https://yrngaffer.github.io/. Plain HTML, CSS and JavaScript, nothing to install. Open `index.html` to see it.
+The portfolio of Mark Njoroge (RedMan), live at https://redmanstores.github.io/. Plain HTML, CSS and JavaScript, nothing to install. Open `index.html` to see it.
 
 ## Add a new app or game
 
