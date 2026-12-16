@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script async src="visits.js"></script>
+<title>Review my work | RedMan</title>
+<meta name="description" content="For clients of Mark Njoroge (RedMan): say how the work went.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Onest:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="style.css">
+<style>
+.ask-page { background: var(--vio); color: var(--aub); min-height: 70vh; }
+.ask-page form { max-width: 720px; }
+.ask-page .tick { align-items: flex-start; margin: 4px 0 24px; } .ask-page .tick input { flex: none; }
+</style>
+</head>
+<body>
+<svg hidden><symbol id="i-man" viewBox="0 0 24 24"><g class="solid"><circle cx="12" cy="4" r="2.700"/><path d="M8.800 7.600h6.400A1.800 1.800 0 0 1 17 9.400V15h-2v7h-2.500v-6h-1v6H9v-7H7V9.400a1.800 1.800 0 0 1 1.800-1.800z"/></g></symbol></svg>
+<header class="nav">
+  <a class="logo" href="index.html"><svg aria-hidden="true"><use href="#i-man"/></svg>RedMan</a>
+  <nav class="main-tabs" aria-label="Main"><a href="index.html#apps">Apps and games</a><a href="index.html#websites">Website templates</a><a href="index.html#portfolio">Portfolio</a></nav>
+  <a class="btn dark" href="index.html#contact">Hire me</a>
+</header>
+<main>
+<section class="ask-page">
+  <div class="wrap">
+    <h1>How did I do?</h1>
+    <p class="lead">This page is for people I have built something for. Say what you really think, the good and the bad. It takes about a minute.</p>
+    <form id="review">
+      <label class="f">Your name<input id="r-name" autocomplete="name" required></label>
+      <label class="f">Your business or place<input id="r-business" autocomplete="organization"></label>
+      <label class="f">What did I build for you?<input id="r-what" required></label>
+      <label class="f">How did it go?<textarea id="r-words" rows="6" required></textarea></label>
+      <label class="f">Link to your site or app (if it is public)<input id="r-link" inputmode="url"></label>
+      <label class="tick"><input type="checkbox" id="r-show">Mark may show my name, my words and my link on this site</label>
+      <div class="row"><button class="btn dark big" data-by="wa">Send on WhatsApp</button><button class="btn line big" data-by="sms">Send as a text</button></div>
+      <p class="fine">Your review opens in WhatsApp or your texts. You press send there.</p>
+    </form>
+  </div>
+</section>
+</main>
+<footer><div class="wrap"><b class="logo"><svg aria-hidden="true"><use href="#i-man"/></svg>RedMan</b><nav aria-label="Footer"><a href="index.html#apps">Apps and games</a><a href="index.html#websites">Website templates</a><a href="index.html#portfolio">Portfolio</a><a href="cv.html">CV</a></nav><p>&copy; 2026 Mark Njoroge. Matunda, Kenya. Visits are logged with the device and IP address. <a href="privacy.html">See what is kept</a>.</p></div></footer>
+<script>
+document.getElementById('review').onsubmit = e => {
+  e.preventDefault();
+  const v = id => document.getElementById(id).value.trim(), show = document.getElementById('r-show').checked;
+  const text = ['Hi Mark, here is my review.', `Name: ${v('r-name')}`, v('r-business') && `Business: ${v('r-business')}`, `You built: ${v('r-what')}`, `Review: ${v('r-words')}`, v('r-link') && `Link: ${v('r-link')}`, `You may show it on your site: ${show ? 'yes' : 'no'}`].filter(Boolean).join('\n');
+  if (e.submitter?.dataset.by === 'sms') location.href = `sms:+254742540347${/iPhone|iPad|iPod/i.test(navigator.userAgent) ? '&' : '?'}body=${encodeURIComponent(text)}`;
+  else open(`https://wa.me/254742540347?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+};
+</script>
+</body>
+</html>

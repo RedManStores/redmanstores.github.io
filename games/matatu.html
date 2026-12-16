@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script async src="../visits.js"></script>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <title>Last Matatu to Kitale</title>
 <meta name="description" content="A game by RedMan: drive the last matatu from Eldoret to Kitale before the rain, pick up passengers and miss the potholes.">
@@ -15,13 +16,14 @@ body{margin:0;background:#131a3a;color:#fff;font:600 16px/1.45 Sora,system-ui,sa
 .road{flex:1 1 220px;height:34px;position:relative;margin-right:10px}.road::before{content:"";position:absolute;inset:15px 0 auto;height:4px;background:#fff8}.road i{position:absolute;top:8px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:#ffd400;border:3px solid #131a3a}
 .card{position:absolute;inset:0;display:grid;place-items:center;background:#0b1030b8;padding:16px;overflow:auto}.card[hidden]{display:none}.card>div{background:#ffd400;color:#131a3a;max-width:640px;border-radius:24px;padding:clamp(20px,4vw,40px)}
 h1{font:400 clamp(30px,6vw,56px)/1 "Bowlby One",Impact;margin:0 0 12px}.card p{font-size:17px;margin:0 0 12px}.card button{border:0;background:#131a3a;color:#fff;border-radius:999px;min-height:54px;padding:8px 34px;font:400 19px "Bowlby One",Impact;cursor:pointer}.card button:hover{background:#2a3678}:focus-visible{outline:4px solid #fff;outline-offset:3px}.out{color:inherit;display:inline-flex;min-height:44px;align-items:center;margin-left:16px;font-weight:800}.keys{font-size:15px!important;margin-top:14px!important}
+.by{color:inherit;font-weight:800;display:inline-flex;min-height:44px;align-items:center}
 #say{position:absolute;left:50%;bottom:8%;transform:translateX(-50%);background:#fff;color:#131a3a;border-radius:16px;padding:10px 20px;max-width:min(90%,520px);text-align:center;transition:opacity .3s;opacity:0;pointer-events:none}
 </style>
 </head>
 <body>
 <main id="g"><canvas id="c" aria-label="Game: drive the matatu"></canvas>
 <div class="hud"><span>Passengers <b id="pas">0</b>/14</span><span>KES <b id="kes">0</b></span><span>Tyres <b id="tyr">3</b></span><div class="road" id="road"></div></div><div id="say" role="status"></div>
-<div class="card" id="card"><div><h1 id="h">Last matatu to Kitale</h1><p id="a">Baba Chebet promised fourteen people they would be home tonight. It is 63 kilometres, the clouds are black over Moi’s Bridge, and his conductor has only just found the other shoe.</p><p id="b">Pick up passengers. Miss the potholes, the cows and the lorry. You have three tyres to lose.</p><button id="go">Start the engine</button><a class="out" href="index.html">All games</a><p class="keys">Arrow keys on a computer. On a phone, tap the left or right side.</p></div></div></main>
+<div class="card" id="card"><div><h1 id="h">Last matatu to Kitale</h1><p id="a">Baba Chebet promised fourteen people they would be home tonight. It is 63 kilometres, the clouds are black over Moi’s Bridge, and his conductor has only just found the other shoe.</p><p id="b">Pick up passengers. Miss the potholes, the cows and the lorry. You have three tyres to lose.</p><button id="go">Start the engine</button><a class="out" href="index.html">All games</a><p class="keys">Arrow keys on a computer. On a phone, tap the left or right side.</p><p class="keys">Made by RedMan. <a class="by" href="https://redmanstores.github.io/?from=games#contact" target="_blank" rel="noopener">Need an app or a website?</a></p></div></div></main>
 <script>
 {
 const $=i=>document.getElementById(i),c=$('c'),x=c.getContext('2d'),STOPS=[[0,'Eldoret'],[.36,'Soy'],[.55,'Matunda'],[.72,'Moi’s Bridge'],[1,'Kitale']];

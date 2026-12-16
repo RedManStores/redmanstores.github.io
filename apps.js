@@ -44,8 +44,8 @@ const APPS = [
     look: 'duo',
     color: '#13b8a6',
     get: [
-      { on: 'android', label: 'Android app (APK)', href: 'downloads/RedMan-Games.apk', save: 'RedMan-Games.apk', note: 'Version 1.0, 0.3 MB. Seven games, for Android 7 and newer', check: '9160c3c6ac9d5414d1081416b548c7cc453dde2b8bd1bf7b7a1ef8cc0eae5c14' },
-      { on: 'windows', label: 'Windows app', href: 'downloads/RedMan-Games.exe', save: 'RedMan-Games.exe', note: 'Version 1.0, 1.4 MB. All eight games. Nothing to install, just open it' },
+      { on: 'android', label: 'Android app (APK)', href: 'downloads/RedMan-Games.apk', save: 'RedMan-Games.apk', note: 'Version 1.1, 0.3 MB. Seven games, for Android 7 and newer', check: 'b7822a3ee8fdf5ebf36497168ac854661826fde22944bff1f6101ae58ed37843' },
+      { on: 'windows', label: 'Windows app', href: 'downloads/RedMan-Games.exe', save: 'RedMan-Games.exe', note: 'Version 1.1, 1.4 MB. All eight games. Nothing to install, just open it' },
       { on: 'web', label: 'Play in the browser', href: 'games/index.html', note: 'Phone, tablet or computer' }
     ]
   },

@@ -126,6 +126,23 @@ const WALL = [
 ];
 $('wall').innerHTML = WALL.map(([f, n, kind, d, who]) => `<article><a class="see" href="designs/${f}/index.html"><span class="im"><img src="img/designs/${f}.webp" width="1000" height="650" loading="lazy" alt=""></span><b>${n}</b></a><i>${kind}</i><p>${d}</p><p class="who"><strong>Good for</strong> ${who}</p><div class="row"><a class="btn lem" href="#describe" data-pick="${f}" aria-label="Pick ${n}">Pick this one</a><a class="btn line" href="designs/${f}/index.html" aria-label="Open ${n}">Open it</a></div></article>`).join('');
 
+/* prices and reviews, filled from prices.js */
+const kes = n => `KES\u00a0${Number(n).toLocaleString('en-KE')}`;
+document.querySelectorAll('[data-cost]').forEach(box => {
+  const k = box.dataset.cost, n = k === 'care' ? CARE : PRICES[k];
+  if (!(n > 0)) return;
+  box.hidden = false; box.textContent = k === 'care' ? `From ${kes(n)} a month` : `From ${kes(n)}`;
+  const link = document.querySelector(`[data-step="${k}"]`); if (!link) return;
+  link.textContent = 'I want this'; link.href = wa(`Hi Mark, I saw "${box.parentNode.querySelector('b').textContent}" on your site, from ${kes(n)}. I want to ask about it.`);
+});
+REVIEWS.forEach(r => {
+  const card = document.createElement('figure'), said = document.createElement('blockquote'), who = document.createElement('figcaption'), b = document.createElement('b');
+  said.textContent = r.words; b.textContent = r.name; who.append(b, r.business || '');
+  if (/^https?:/.test(r.link || '')) { const a = document.createElement('a'); a.href = r.link; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'See what I built'; who.append(a); }
+  card.append(said, who); $('quotes').append(card);
+});
+$('reviews').hidden = !REVIEWS.length;
+
 /* sketch tool. In the drawings F is the text colour and M the main colour */
 const KINDS = {
   Shop: ['Fresh stock. Fair prices.', 'See what is on the shelf today.', 'Shop now', '<path d="M40 70h120l12 100H28z" fill="F"/><path d="M70 80V56a30 30 0 0 1 60 0v24" fill="none" stroke="F" stroke-width="11"/><path d="M62 112h76v12H62z" fill="M"/>'],
@@ -169,7 +186,8 @@ function draw() {
   mini.innerHTML = `<div class="mh"><b></b><span>About</span><span>Find us</span></div><div class="ms"><div><div class="mt">${title}</div><p>${sub}</p><span class="mb">${cta}</span></div><svg viewBox="0 0 200 200" aria-hidden="true">${art.replaceAll('"F"', `"${on}"`).replaceAll('"M"', `"${pick.color}"`)}</svg></div><div class="mx">${extras.map(x => `<span>${x}</span>`).join('') || '<span>Simple and clean</span>'}</div>`;
   mini.querySelector('b').textContent = name(); // typed by the visitor, so text only
   const level = pick.type === 'All of them' || pick.type === 'Computer program' ? 5 : pick.type === 'Phone app' ? 4 : ['M-Pesa', 'Bookings', 'Delivery', 'Customer accounts'].some(x => pick.extra.has(x)) ? 3 : extras.length ? 2 : 1;
-  $('brief').textContent = `That is a step ${level} job out of 5. See what that means below.`;
+  const from = Object.values(PRICES)[level - 1];
+  $('brief').textContent = `That is a step ${level} job out of 5${from > 0 ? `, from ${kes(from)}` : ''}. See what that means below.`;
   const color = CHOICES.color.find(c => c[0] === pick.color)[1];
   const text = `Hi Mark, I sketched this on your site.\nBusiness: ${name()} (${pick.kind.toLowerCase()})\nI want: ${pick.type.toLowerCase()}\nFeel: ${pick.feel.toLowerCase()}, mostly ${color}\nMust have: ${extras.join(', ') || 'keep it simple'}\nCan we talk?`;
   sketch = text.split('\n').slice(1, -1).join('\n');

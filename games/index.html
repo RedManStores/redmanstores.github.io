@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script async src="../visits.js"></script>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <title>RedMan Games</title>
 <meta name="description" content="Small games by RedMan: memory, sums, words, colours, a lamp puzzle, a brainstorm timer, a matatu race and an aim trainer. Free, no sign up, works offline.">
@@ -30,6 +31,8 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;touch-action:manip
 .tile svg{width:100%;height:120px;margin-bottom:8px}
 .tile b{font:400 27px/1.05 "Titan One",Impact,sans-serif}
 .tile i{font-style:normal;font-weight:700}
+
+.by{margin:34px 0 0;font-weight:700}.by a{display:inline-flex;align-items:center;min-height:44px;color:inherit}
 
 /* one game */
 #play{flex:1;display:grid;grid-template-rows:auto 1fr;background:var(--c)}
@@ -69,6 +72,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;touch-action:manip
   <h1>RedMan Games</h1>
   <p>Six to wake your head up, one to drive home in, one for your aim. Your best scores stay on this device.</p>
   <div class="box" id="box"></div>
+  <p class="by">Made by RedMan. <a href="https://redmanstores.github.io/?from=games#contact" target="_blank" rel="noopener">Need an app or a website?</a></p>
 </main>
 <main id="play" hidden>
   <div class="bar"><button id="quit">All games</button><b id="name"></b><span id="sc"></span><span id="bs"></span><div class="time" id="tw"><i id="tb"></i></div></div>
