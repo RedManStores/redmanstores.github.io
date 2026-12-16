@@ -133,7 +133,7 @@ document.querySelectorAll('[data-cost]').forEach(box => {
   if (!(n > 0)) return;
   box.hidden = false; box.textContent = k === 'care' ? `From ${kes(n)} a month` : `From ${kes(n)}`;
   const link = document.querySelector(`[data-step="${k}"]`); if (!link) return;
-  link.textContent = 'I want this'; link.href = wa(`Hi Mark, I saw "${box.parentNode.querySelector('b').textContent}" on your site, from ${kes(n)}. I want to ask about it.`);
+  link.textContent = 'I want this'; link.href = wa(`Hi RedMan, I saw "${box.parentNode.querySelector('b').textContent}" on your site, from ${kes(n)}. I want to ask about it.`);
 });
 REVIEWS.forEach(r => {
   const card = document.createElement('figure'), said = document.createElement('blockquote'), who = document.createElement('figcaption'), b = document.createElement('b');
@@ -189,7 +189,7 @@ function draw() {
   const from = Object.values(PRICES)[level - 1];
   $('brief').textContent = `That is a step ${level} job out of 5${from > 0 ? `, from ${kes(from)}` : ''}. See what that means below.`;
   const color = CHOICES.color.find(c => c[0] === pick.color)[1];
-  const text = `Hi Mark, I sketched this on your site.\nBusiness: ${name()} (${pick.kind.toLowerCase()})\nI want: ${pick.type.toLowerCase()}\nFeel: ${pick.feel.toLowerCase()}, mostly ${color}\nMust have: ${extras.join(', ') || 'keep it simple'}\nCan we talk?`;
+  const text = `Hi RedMan, I sketched this on your site.\nBusiness: ${name()} (${pick.kind.toLowerCase()})\nI want: ${pick.type.toLowerCase()}\nFeel: ${pick.feel.toLowerCase()}, mostly ${color}\nMust have: ${extras.join(', ') || 'keep it simple'}\nCan we talk?`;
   sketch = text.split('\n').slice(1, -1).join('\n');
   $('p-wa').href = wa(text); $('p-sms').href = sms(text);
 }
@@ -212,7 +212,7 @@ way('sketch'); choose(new URLSearchParams(location.search).get('pick'));
 $('d-form').onsubmit = e => {
   e.preventDefault();
   const v = id => $(id).value.trim(), t = WALL.find(w => w[0] === v('d-pick'));
-  const text = [`Hi Mark, I am ${v('d-name')}.`, `I want: ${pick.type.toLowerCase()}`, t && `Template I picked: ${t[1]}`, `What it should do: ${v('d-what')}`, v('d-who') && `Who will use it: ${v('d-who')}`, v('d-like') && `I like: ${v('d-like')}`, `When: ${pick.when.toLowerCase()}`, v('d-cash') && `I can spend: ${v('d-cash')}`, !$('d-add').hidden && $('d-sketch').checked && `\nMy sketch\n${sketch}`].filter(Boolean).join('\n');
+  const text = [`Hi RedMan, I am ${v('d-name')}.`, `I want: ${pick.type.toLowerCase()}`, t && `Template I picked: ${t[1]}`, `What it should do: ${v('d-what')}`, v('d-who') && `Who will use it: ${v('d-who')}`, v('d-like') && `I like: ${v('d-like')}`, `When: ${pick.when.toLowerCase()}`, v('d-cash') && `I can spend: ${v('d-cash')}`, !$('d-add').hidden && $('d-sketch').checked && `\nMy sketch\n${sketch}`].filter(Boolean).join('\n');
   if (e.submitter?.dataset.by === 'sms') location.href = sms(text);
   else open(wa(text), '_blank', 'noopener');
 };
@@ -228,7 +228,7 @@ $('c-in').oninput = sum; sum();
 /* message form */
 $('msg').onsubmit = e => {
   e.preventDefault();
-  const text = `Hi Mark, I am ${$('m-name').value.trim()}. ${$('m-text').value.trim()}`;
+  const text = `Hi RedMan, I am ${$('m-name').value.trim()}. ${$('m-text').value.trim()}`;
   if (e.submitter?.dataset.by === 'sms') location.href = sms(text);
   else open(wa(text), '_blank', 'noopener');
 };

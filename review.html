@@ -35,7 +35,7 @@
       <label class="f">What did I build for you?<input id="r-what" required></label>
       <label class="f">How did it go?<textarea id="r-words" rows="6" required></textarea></label>
       <label class="f">Link to your site or app (if it is public)<input id="r-link" inputmode="url"></label>
-      <label class="tick"><input type="checkbox" id="r-show">Mark may show my name, my words and my link on this site</label>
+      <label class="tick"><input type="checkbox" id="r-show">RedMan may show my name, my words and my link on this site</label>
       <div class="row"><button class="btn dark big" data-by="wa">Send on WhatsApp</button><button class="btn line big" data-by="sms">Send as a text</button></div>
       <p class="fine">Your review opens in WhatsApp or your texts. You press send there.</p>
     </form>
@@ -47,7 +47,7 @@
 document.getElementById('review').onsubmit = e => {
   e.preventDefault();
   const v = id => document.getElementById(id).value.trim(), show = document.getElementById('r-show').checked;
-  const text = ['Hi Mark, here is my review.', `Name: ${v('r-name')}`, v('r-business') && `Business: ${v('r-business')}`, `You built: ${v('r-what')}`, `Review: ${v('r-words')}`, v('r-link') && `Link: ${v('r-link')}`, `You may show it on your site: ${show ? 'yes' : 'no'}`].filter(Boolean).join('\n');
+  const text = ['Hi RedMan, here is my review.', `Name: ${v('r-name')}`, v('r-business') && `Business: ${v('r-business')}`, `You built: ${v('r-what')}`, `Review: ${v('r-words')}`, v('r-link') && `Link: ${v('r-link')}`, `You may show it on your site: ${show ? 'yes' : 'no'}`].filter(Boolean).join('\n');
   if (e.submitter?.dataset.by === 'sms') location.href = `sms:+254742540347${/iPhone|iPad|iPod/i.test(navigator.userAgent) ? '&' : '?'}body=${encodeURIComponent(text)}`;
   else open(`https://wa.me/254742540347?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
 };

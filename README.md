@@ -41,7 +41,7 @@ The games live in `games/`. The phone and PC apps are made from that same folder
 
 ## Names
 
-The site says Mark or RedMan. The full name is only in the Portfolio tab of `index.html`, in `cv.html` and in the CV PDF.
+The site says RedMan. Mark and the full name are only in the Portfolio tab of `index.html`, in `cv.html` and in the CV PDF.
 
 ## Where things are
 
