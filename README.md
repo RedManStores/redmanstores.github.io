@@ -1,6 +1,6 @@
 # RedMan website
 
-The portfolio of Mark Njoroge (RedMan), live at https://redmanstores.github.io/. Plain HTML, CSS and JavaScript, nothing to install. Open `index.html` to see it.
+The website of RedMan, live at https://redmanstores.github.io/. Plain HTML, CSS and JavaScript, nothing to install. Open `index.html` to see it.
 
 ## Add a new app or game
 
@@ -38,6 +38,10 @@ Copy the new APK into `downloads/`, then in `apps.js` change `href`, `note` (ver
 ## Update the games
 
 The games live in `games/`. The phone and PC apps are made from that same folder by the `redman-games` project next to this one. Run `build.ps1` there and both files in `downloads/` are replaced.
+
+## Names
+
+The site says Mark or RedMan. The full name is only in the Portfolio tab of `index.html`, in `cv.html` and in the CV PDF.
 
 ## Where things are
 
