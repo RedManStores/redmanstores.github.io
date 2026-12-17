@@ -21,7 +21,7 @@ Send a client https://redmanstores.github.io/review.html. Their review comes to 
 
 ## Who visits
 
-`visits.js` tells the BlitzMall server about every page and button. See the list in BlitzMall HQ, under Website (owner only): date, time, device, IP address and rough place. Visits are deleted after 90 days. If you change what is kept, change `privacy.html` too.
+`visits.js` tells the BlitzMall server about visits to the main pages (not the templates or games) and the buttons pressed there. See the list in BlitzMall HQ, under Website (owner only): date, time, device, IP address and rough place. Visits are deleted after 90 days. If you change what is kept, change `privacy.html` too.
 
 To see where people come from, add a word to the link you share: `https://redmanstores.github.io/?from=status` on WhatsApp, `?from=receipt` on receipts, `?from=poster` on a poster. Use small letters, numbers and dashes.
 
@@ -55,7 +55,7 @@ The site says RedMan. Mark and the full name are only in the Portfolio tab of `i
 | `review.html` | Where clients write a review |
 | `privacy.html` | What is kept about visitors |
 | `cv.html` | The CV. After a change, print it to PDF over `downloads/Mark-Njoroge-CV.pdf` |
-| `designs/` | Sixteen website templates, one folder each. Copy the `visits.js` line at the top of another template, so its visits are counted. A new one also needs a line in `WALL` in `site.js` and a picture in `img/designs/` |
+| `designs/` | Sixteen website templates, one folder each. Do not add `visits.js` to templates or games, they are not logged. A new one also needs a line in `WALL` in `site.js` and a picture in `img/designs/` |
 | `games/` | The games |
 
 The phone number is in `index.html`, `cv.html`, `site.js`, `visits.js`, `review.html` and `privacy.html`. The email is in `index.html` and `cv.html`.
