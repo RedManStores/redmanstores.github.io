@@ -27,7 +27,7 @@ To see where people come from, add a word to the link you share: `https://redman
 
 ## Google
 
-`sitemap.xml` lists the pages for Google. Add a line when you add a page. Sign in at https://search.google.com/search-console, add https://redmanstores.github.io/ and send it `sitemap.xml`.
+`sitemap.xml` lists the pages for Google. Add a line when you add a page. Sign in at https://search.google.com/search-console, add https://redmanstores.github.io/ and send it `sitemap.xml`. Keep `google1a117954fe52f43a.html` where it is, Google checks it to know the site is mine.
 
 ## Update BlitzMall for Android
 
