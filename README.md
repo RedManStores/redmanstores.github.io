@@ -57,5 +57,6 @@ The site says RedMan. Mark and the full name are only in the Portfolio tab of `i
 | `cv.html` | The CV. After a change, print it to PDF over `downloads/Mark-Njoroge-CV.pdf` |
 | `designs/` | Sixteen website templates, one folder each. Copy the `visits.js` line at the top of another template, so its visits are counted. A new one also needs a line in `WALL` in `site.js` and a picture in `img/designs/` |
 | `games/` | The games |
+| `favicon.ico`, `apple-touch-icon.png` | The site icon for browsers, Google and iPhones, made from `img/favicon.svg` |
 
 The phone number is in `index.html`, `cv.html`, `site.js`, `visits.js`, `review.html` and `privacy.html`. The email is in `index.html` and `cv.html`.
